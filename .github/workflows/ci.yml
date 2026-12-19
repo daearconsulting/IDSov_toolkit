@@ -10,13 +10,30 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, windows-latest]
+        os: [ubuntu-24.04, windows-2022]
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
+        if: runner.os == 'Linux'
         with:
           python-version: '3.12.12'
+      - name: Provision exact Windows CPython from conda-forge
+        if: runner.os == 'Windows'
+        uses: conda-incubator/setup-miniconda@be893c923ea9cf1cf7cd510fbdde27c7e18cbdcb # v4
+        with:
+          miniforge-version: '25.3.1-0'
+          python-version: '3.12.12'
+          activate-environment: idsov-ci
+          auto-activate: false
+          channels: conda-forge
+          channel-priority: strict
+      - name: Use the selected Windows interpreter for subsequent commands
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          "$env:CONDA\envs\idsov-ci" | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
+          "$env:CONDA\envs\idsov-ci\Scripts" | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
       - run: python -m pip install -e ".[dev]"
       - run: ruff check toolkit tests scripts
       - run: python -m pytest -q
@@ -33,16 +50,33 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - os: ubuntu-latest
+          - os: ubuntu-24.04
             target: linux-x64
-          - os: windows-latest
+          - os: windows-2022
             target: windows-x64
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
+        if: runner.os == 'Linux'
         with:
           python-version: '3.12.12'
+      - name: Provision exact Windows CPython from conda-forge
+        if: runner.os == 'Windows'
+        uses: conda-incubator/setup-miniconda@be893c923ea9cf1cf7cd510fbdde27c7e18cbdcb # v4
+        with:
+          miniforge-version: '25.3.1-0'
+          python-version: '3.12.12'
+          activate-environment: idsov-ci
+          auto-activate: false
+          channels: conda-forge
+          channel-priority: strict
+      - name: Use the selected Windows interpreter for subsequent commands
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          "$env:CONDA\envs\idsov-ci" | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
+          "$env:CONDA\envs\idsov-ci\Scripts" | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
       - run: python -m pip install pip==25.2 setuptools==80.9.0 wheel==0.45.1 packaging==25.0
       - run: python scripts/fetch_locked_wheels.py --lock locks/cp312-${{ matrix.target }}.json --wheelhouse work/wheels
       - run: python scripts/build_offline_bundle.py --target ${{ matrix.target }} --lock locks/cp312-${{ matrix.target }}.json --wheelhouse work/wheels --destination work/idsov-${{ matrix.target }}.zip
