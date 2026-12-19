@@ -247,7 +247,7 @@ def test_windows_acl_boundary_and_verification_failure(monkeypatch):
     def failed(*args, **kwargs):
         raise OSError("ACL inspection unavailable")
 
-    monkeypatch.setattr(module.subprocess, "check_output", failed)
+    monkeypatch.setattr(module, "_native_windows_acls", failed)
     with pytest.raises(ValueError, match="ACL_VERIFICATION_FAILED"):
         module._windows_acls([Path("store")])
 

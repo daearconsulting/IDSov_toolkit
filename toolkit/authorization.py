@@ -6,7 +6,6 @@ No signature or remote identity authentication is implied.
 
 from __future__ import annotations
 
-import base64
 import json
 import os
 import sqlite3
@@ -106,45 +105,102 @@ def principal() -> str:
     ).strip()
 
 
-def _windows_acls(paths: list[Path]) -> list[dict]:
-    literals = ",".join("'" + str(path).replace("'", "''") + "'" for path in paths)
-    code = (
-        """$ErrorActionPreference='Stop'; $items=@(%s); $result=@(
-    foreach($item in $items) {
-      $acl=Get-Acl -LiteralPath $item
-      $rules=@($acl.GetAccessRules($true,$true,
-          [System.Security.Principal.SecurityIdentifier]) | ForEach-Object {
-        @{sid=$_.IdentityReference.Value; rights=[int]$_.FileSystemRights;
-          allow=($_.AccessControlType -eq 'Allow');
-          inherit_only=(($_.PropagationFlags -band 2) -ne 0)}
-      })
-      @{owner=$acl.GetOwner([System.Security.Principal.SecurityIdentifier]).Value;
-        rules=$rules}
-    }); ConvertTo-Json -InputObject $result -Depth 5 -Compress"""
-        % literals
-    )
-    manifest = (
-        r"C:\Windows\System32\WindowsPowerShell\v1.0\Modules"
-        r"\Microsoft.PowerShell.Security\Microsoft.PowerShell.Security.psd1"
-    )
-    code = f"Import-Module -Name '{manifest}' -ErrorAction Stop; " + code
-    encoded = base64.b64encode(code.encode("utf-16-le")).decode("ascii")
-    exe = r"C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe"
-    try:
-        output = subprocess.check_output(
-            [exe, "-NoProfile", "-NonInteractive", "-EncodedCommand", encoded],
-            text=True,
-            encoding="utf-8-sig",
-            stderr=subprocess.DEVNULL,
-            env={
-                key: value
-                for key, value in os.environ.items()
-                if key.upper() not in {"PSMODULEPATH", "PSMODULEANALYSISCACHEPATH"}
-            },
-            timeout=20,
+def _native_windows_acls(paths: list[Path]) -> list[dict]:
+    """Read owner/DACL information directly; unsupported ACE types fail closed."""
+    if os.name != "nt":
+        raise OSError("Windows security APIs unavailable")
+    import ctypes
+    from ctypes import wintypes
+
+    advapi = ctypes.WinDLL("advapi32", use_last_error=True)
+    kernel = ctypes.WinDLL("kernel32", use_last_error=True)
+    pointer = ctypes.c_void_p
+    get_security = advapi.GetNamedSecurityInfoW
+    get_security.argtypes = [
+        wintypes.LPCWSTR,
+        wintypes.DWORD,
+        wintypes.DWORD,
+        ctypes.POINTER(pointer),
+        ctypes.POINTER(pointer),
+        ctypes.POINTER(pointer),
+        ctypes.POINTER(pointer),
+        ctypes.POINTER(pointer),
+    ]
+    get_security.restype = wintypes.DWORD
+    get_ace = advapi.GetAce
+    get_ace.argtypes = [pointer, wintypes.DWORD, ctypes.POINTER(pointer)]
+    get_ace.restype = wintypes.BOOL
+    convert_sid = advapi.ConvertSidToStringSidW
+    convert_sid.argtypes = [pointer, ctypes.POINTER(wintypes.LPWSTR)]
+    convert_sid.restype = wintypes.BOOL
+    kernel.LocalFree.argtypes = [pointer]
+    kernel.LocalFree.restype = pointer
+
+    def sid_text(sid):
+        text = wintypes.LPWSTR()
+        if not convert_sid(sid, ctypes.byref(text)):
+            raise ctypes.WinError(ctypes.get_last_error())
+        try:
+            return text.value
+        finally:
+            kernel.LocalFree(ctypes.cast(text, pointer))
+
+    rows = []
+    for path in paths:
+        owner, dacl, descriptor = pointer(), pointer(), pointer()
+        status = get_security(
+            str(path),
+            1,
+            0x00000005,
+            ctypes.byref(owner),
+            None,
+            ctypes.byref(dacl),
+            None,
+            ctypes.byref(descriptor),
         )
-        return json.loads(output)
-    except (OSError, subprocess.SubprocessError, ValueError) as error:
+        if status:
+            raise ctypes.WinError(status)
+        try:
+            if not owner.value or not dacl.value:
+                raise ValueError("Missing owner or unrestricted NULL DACL")
+            count = ctypes.c_ushort.from_address(dacl.value + 4).value
+            rules = []
+            for index in range(count):
+                ace = pointer()
+                if not get_ace(dacl, index, ctypes.byref(ace)):
+                    raise ctypes.WinError(ctypes.get_last_error())
+                kind = ctypes.c_ubyte.from_address(ace.value).value
+                flags = ctypes.c_ubyte.from_address(ace.value + 1).value
+                size = ctypes.c_ushort.from_address(ace.value + 2).value
+                if kind not in {0, 1} or size < 16:
+                    raise ValueError("Unsupported or malformed access-control entry")
+                sid = ace.value + 8
+                subauthorities = ctypes.c_ubyte.from_address(sid + 1).value
+                if 16 + 4 * subauthorities > size:
+                    raise ValueError("Truncated SID in access-control entry")
+                rights = ctypes.c_uint32.from_address(ace.value + 4).value
+                if rights & 0x10000000:  # GENERIC_ALL -> FILE_ALL_ACCESS
+                    rights |= 0x001F01FF
+                if rights & 0x40000000:  # GENERIC_WRITE -> FILE_GENERIC_WRITE
+                    rights |= 0x00120116
+                rules.append(
+                    {
+                        "sid": sid_text(pointer(sid)),
+                        "rights": rights,
+                        "allow": kind == 0,
+                        "inherit_only": bool(flags & 0x08),
+                    }
+                )
+            rows.append({"owner": sid_text(owner), "rules": rules})
+        finally:
+            kernel.LocalFree(descriptor)
+    return rows
+
+
+def _windows_acls(paths: list[Path]) -> list[dict]:
+    try:
+        return _native_windows_acls(paths)
+    except (OSError, ValueError) as error:
         raise ValueError("ACL_VERIFICATION_FAILED") from error
 
 

@@ -138,11 +138,11 @@ read-only to analysts through OS administration; the CLI does not change ACLs.
 Operational checks fail closed if ownership or permissions cannot be established.
 On POSIX, the store, its members and ancestors must have trusted ownership and no
 group/other write access. The initial store requests directory 0700 and files 0600.
-On Windows, Get-Acl is used to examine SID ownership and effective allow entries:
+On Windows, native security APIs examine SID ownership and explicit allow entries:
 unrelated principals must not have store/member write rights or ancestor rights
 that could replace the protected store. Deny rules do not relax this conservative
 allow-entry check. The store owner, SYSTEM, Administrators and TrustedInstaller are
-privileged trusted principals. Permission-inspection failures deny operation; the
+privileged trusted principals. Unsupported access-control entry types and permission-inspection failures deny operation; the
 application does not silently repair permissions. Use a local protected filesystem;
 network shares and remote/multiuser identity services are not validated here.
 

@@ -35,10 +35,15 @@ def main():
     print(result.stdout, end="", flush=True)
     if result.returncode:
         print(
-            f"::error title={args.label} failure::{escape(result.stdout[-14000:])}",
+            f"::error title={args.label} failure::{escape(result.stdout[-3500:])}",
             flush=True,
         )
     else:
+        if args.label in {"unit-tests", "notebooks"}:
+            print(
+                f"::notice title=IDSov {args.label}::" + escape(result.stdout[-1000:]),
+                flush=True,
+            )
         report = Path("work/verification/verification-report.json")
         if report.is_file() and args.label.startswith("offline"):
             value = json.loads(report.read_text())
