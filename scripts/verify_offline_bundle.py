@@ -3,6 +3,7 @@
 import argparse
 import json
 import os
+import socket
 import subprocess
 import sys
 from pathlib import Path
@@ -20,12 +21,14 @@ else:
 
 
 def network_evidence():
-    interfaces = Path("/sys/class/net")
-    if os.name == "posix" and interfaces.exists():
-        names = sorted(p.name for p in interfaces.iterdir())
+    if sys.platform == "linux":
+        # sysfs can retain its mount's host-netns view after unshare --net.
+        # The socket API queries interfaces in this process's actual namespace.
+        names = sorted(name for _, name in socket.if_nameindex())
         return {
             "verified": names == ["lo"],
             "interfaces": names,
+            "interface_source": "socket.if_nameindex",
             "network_namespace": os.readlink("/proc/self/ns/net"),
         }
     return {

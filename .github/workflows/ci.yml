@@ -33,11 +33,12 @@ jobs:
         shell: pwsh
         run: |
           "$env:CONDA\envs\idsov-ci" | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
+          "$env:CONDA\envs\idsov-ci\Library\bin" | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
           "$env:CONDA\envs\idsov-ci\Scripts" | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
       - run: python -m pip install -e ".[dev]"
       - run: ruff check toolkit tests scripts
-      - run: python -m pytest -q
-      - run: python -m pytest --nbmake Notebooks -q
+      - run: python scripts/ci_run.py unit-tests -- python -m pytest -q
+      - run: python scripts/ci_run.py notebooks -- python -m pytest --nbmake Notebooks -q
         env:
           IDSOV_CONFIG: config/teaching_example.yaml
           MPLBACKEND: Agg
@@ -76,6 +77,7 @@ jobs:
         shell: pwsh
         run: |
           "$env:CONDA\envs\idsov-ci" | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
+          "$env:CONDA\envs\idsov-ci\Library\bin" | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
           "$env:CONDA\envs\idsov-ci\Scripts" | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
       - run: python -m pip install pip==25.2 setuptools==80.9.0 wheel==0.45.1 packaging==25.0
       - run: python scripts/fetch_locked_wheels.py --lock locks/cp312-${{ matrix.target }}.json --wheelhouse work/wheels
@@ -85,10 +87,10 @@ jobs:
         shell: bash
         run: |
           interpreter="$(command -v python)"
-          sudo unshare --net bash scripts/run_network_isolated_linux.sh "$interpreter" scripts/verify_offline_bundle.py --bundle work/idsov-${{ matrix.target }}.zip --work work/verification --require-os-isolation
+          python scripts/ci_run.py offline-linux -- sudo unshare --net bash scripts/run_network_isolated_linux.sh "$interpreter" scripts/verify_offline_bundle.py --bundle work/idsov-${{ matrix.target }}.zip --work work/verification --require-os-isolation
       - name: Clean no-index Windows install and reproduction
         if: runner.os == 'Windows'
-        run: python scripts/verify_offline_bundle.py --bundle work/idsov-${{ matrix.target }}.zip --work work/verification
+        run: python scripts/ci_run.py offline-windows -- python scripts/verify_offline_bundle.py --bundle work/idsov-${{ matrix.target }}.zip --work work/verification
       - uses: actions/upload-artifact@v4
         with:
           name: offline-${{ matrix.target }}

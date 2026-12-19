@@ -168,3 +168,17 @@ def test_reviewed_locks_match_pins_and_platform_inventory():
             len(p["sha256"]) == 64 and p["filename"].endswith(".whl")
             for p in lock["packages"]
         )
+
+
+def test_network_isolation_uses_kernel_interfaces_not_mounted_sysfs(monkeypatch):
+    from scripts import verify_offline_bundle as verifier
+
+    monkeypatch.setattr(verifier.sys, "platform", "linux")
+    monkeypatch.setattr(verifier.socket, "if_nameindex", lambda: [(1, "lo")])
+    monkeypatch.setattr(verifier.os, "readlink", lambda _: "net:[test]")
+    result = verifier.network_evidence()
+    assert result["verified"] and result["interface_source"] == "socket.if_nameindex"
+    monkeypatch.setattr(
+        verifier.socket, "if_nameindex", lambda: [(1, "lo"), (2, "eth0")]
+    )
+    assert not verifier.network_evidence()["verified"]
