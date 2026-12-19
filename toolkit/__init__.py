@@ -7,7 +7,7 @@ from toolkit.audit import SovereigntyAudit
 from toolkit.provenance import ProvenanceBuilder, ProvenanceCatalog, ProvenanceRecord
 from toolkit.sovereignty import NationConfig, SovereigntyContext
 
-__version__ = "1.0.0"
+__version__ = "2.0.0rc1"
 __author__ = "Daear Consulting, LLC"
 
 __all__ = [

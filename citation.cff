@@ -6,8 +6,8 @@ authors:
   - family-names: Jones
     given-names: Lilly
     orcid: https://orcid.org/0009-0003-0022-1452
-version: 1.0.0
+version: 2.0.0rc1
 doi: https://doi.org/10.5281/zenodo.21405018
-date-released: 2026-07-16
+# Development release candidate; no new public release date asserted.
 license: GNU Affero GPL 3.0
 repository-code: https://github.com/daearconsulting/IDSov_toolkit

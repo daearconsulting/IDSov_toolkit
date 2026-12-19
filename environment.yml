@@ -3,10 +3,10 @@ channels:
   - conda-forge
   - defaults
 dependencies:
-  - python=3.11
+  - python=3.12.12
   - pyyaml
   - numpy
-  - pandas
+  - pandas>=2,<3
   - geopandas
   - shapely>=2.0
   - requests
@@ -20,3 +20,6 @@ dependencies:
   - pip
   - pip:
     - sciencebasepy
+
+# Developer/teaching convenience environment. Exact offline delivery uses locks/
+# and docs/offline_install.md; this YAML is not the offline dependency lock.

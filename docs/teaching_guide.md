@@ -1,6 +1,6 @@
 # Teaching guide
 
-Use the fictional Example River Nation case through the seven core lessons and five applied labs. Its
+Use the fictional Example River Nation case through the seven core lessons, five applied labs, and the local execution/export lesson. Its
 observations, roles, and project claims do not describe an actual Nation.
 
 | Lesson | Deliverable | Discussion check |
@@ -17,6 +17,7 @@ observations, roles, and project claims do not describe an actual Nation.
 | 09 Local Contexts | Consultation worksheet, integration manifest, update log | Who can issue a Label, and how does a Notice differ? |
 | 10 IEEE | Linked catalog, integrity manifest, standard review worksheet | What evidence is missing before a conformance claim? |
 | 11 OCAP® | Responsibility matrix, custody inventory, revocation plan | Who controls primary data, derivatives, keys, and backups? |
+| 12 Local execution/export | Simulated package, lineage, denial evidence and discussion memo | Does integrity verification prove current permission? |
 
 ## Facilitation and assessment
 
@@ -80,3 +81,14 @@ Expected evidence of learning:
 Assess reasoning and evidence quality rather than counting populated fields.
 The functions model local teaching rules and do not implement permissions,
 certify a framework, or establish an actual governance relationship.
+
+## Lesson 12 and offline handoff
+
+Lesson 12 runs independently, explicitly loading fictional assets even if
+IDSOV_CONFIG or a working nation.yaml is present. It demonstrates unrecorded
+denial, scoped intake, exact export, tamper rejection and revocation. Its claims
+and packages are simulated; publication status remains pending. Assess the
+decision exercise, independent memo and completion checklist, not just successful
+execution. The offline bundle includes this lesson and fresh-kernel verification.
+See offline_install.md and reproducibility.md for operator and independent-review
+procedures; an automated report is not an independent human sign-off.

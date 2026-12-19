@@ -1,0 +1,18 @@
+{
+  "members": {
+    "config/policies/teaching_mountain.yaml": "c8c8a9624956b24f8f3301a80c4e85a8b3ab5001e7365e6dca89addafd45deaf",
+    "config/policies/teaching_river.yaml": "6336c10d1769c492483e385b1c9be1e416a8210f3341755d32e758b10a3e2ab6",
+    "config/registries/teaching_mountain.json": "5be3c58f9765f08eb63831ea151cbe95ff2f6db27fc1596e01cea73b06794caa",
+    "config/registries/teaching_river.json": "23a79e8160c169598b4fcfbab378249aec4ccbd155b22d7f66f27b20bbcd5079",
+    "config/teaching_example.yaml": "8c545facee13736fe70c530d334941e12d53620bce217a0ff3b4f9ec110f2c1f",
+    "config/teaching_second_nation.yaml": "80dc6a48233afd2b71f0d125d58d20f34c87308e64f8c453cffdfa996f538243",
+    "examples/data/synthetic_pdsi.csv": "54c2337cee4b48703aa5fe228ff83122eb335eb241202e1ac894b27869f0e88d",
+    "examples/expected/drought_summary/annual.csv": "9ce9467600d57e1f9119827d218a2c3da2aec1786e7610cb587cfc78b04948c6",
+    "examples/expected/drought_summary/coverage.csv": "8a0b27555613d001f868c21512242ce60d785833d6621f8e86372b727b0456a2",
+    "examples/expected/drought_summary/reference.py": "6837adcc8df2ae96f373e1b553f2da95c5b1f6d3a049137208803c0ad1c4c353",
+    "examples/workflows/drought_summary.yaml": "34cb03b767cbd225568ef04906b235b44fa5e4ec361e01a6a78cf382fd7d0483",
+    "examples/workflows/runtime-lock.json": "4d7e44509ebeee1e3aaac6b00c3fe1bb383d4cf79042681ca284abe67d3b02b8"
+  },
+  "schema_version": "idsov-demo-assets-v1",
+  "simulation": true
+}

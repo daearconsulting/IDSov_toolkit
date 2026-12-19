@@ -1,0 +1,16 @@
+# Exact-byte Nation config bindings must survive checkout on all platforms.
+config/teaching_example.yaml text eol=lf
+config/teaching_second_nation.yaml text eol=lf
+# The M1 teaching fixture has an exact-byte synthetic identity.
+examples/data/synthetic_pdsi.csv text eol=lf
+
+# M4 lock inputs and shell entry points must be byte-stable across checkouts.
+locks/*.pins text eol=lf
+locks/*.json text eol=lf
+scripts/*.sh text eol=lf
+config/policies/*.yaml text eol=lf
+config/registries/*.json text eol=lf
+examples/workflows/*.yaml text eol=lf
+examples/workflows/*.json text eol=lf
+examples/expected/drought_summary/*.csv text eol=lf
+examples/expected/drought_summary/*.py text eol=lf

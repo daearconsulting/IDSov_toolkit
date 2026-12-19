@@ -1,7 +1,7 @@
 # Tribal Data Sovereignty Toolkit
 
 **Author:** Lilly Jones, PhD                         
-**Version:** 1.2.0                                     
+**Version:** 2.0.0rc1
 **Frameworks:** OCAP® | CARE | FAIR | IEEE 2890-2025                             
 **License:** GNU Affero GPL 3.0
 
@@ -233,3 +233,28 @@ earlier release. Current behavior is documented in these guides and tested code.
 ## Applied framework labs
 
 Lessons 07-11 extend the core series with CARE action and reuse decisions, FAIR metadata and controlled access, Local Contexts consultation and integration, IEEE-informed provenance review, and OCAP® custody and revocation scenarios. Each runs independently and writes draft CSV/JSON artifacts under `outputs/teaching/<lesson>/`. These labs explicitly load the fictional configuration, even when a working `nation.yaml` exists. See the teaching guide for facilitation and assessment.
+
+## Next-generation local workflow (M0–M4)
+
+The additive [lifecycle contracts](docs/schemas.md) define workflows, fictional
+policy profiles, finalized runs, governed artifacts, authorization records, release
+requests and export manifests. See the [architecture](docs/architecture.md) for
+trust boundaries and teaching safeguards. The [M1 local drought walkthrough](docs/local_demo.md)
+adds a simulation-only runner, explicit execution scopes, provenance and reference
+tests. [M2 steward review](docs/steward_review.md) adds local authority registries,
+policy evaluation, recorded decisions, expiry, revocation and governed release
+requests. [M3 authorized export](docs/authorized_export.md) adds exact approved CSV
+and metadata packaging, offline verification, and serialized expiry/revocation
+rechecks. The runner remains synthetic-only.
+Neither a valid record nor a fictional policy grants permission to release data.
+
+## Offline delivery and reproduction (M4)
+
+Version 2.0.0rc1 is a development release candidate. [Offline installation](docs/offline_install.md)
+uses reviewed, hashed Windows/Linux CPython 3.12.12 wheel locks, a clean venv and
+local-only installation. [Independent reproduction](docs/reproducibility.md) checks
+scientific references, repeated outputs, governed export and lesson 12 outside
+the source checkout. CI includes a Linux network-isolated installation/run and
+a Windows clean no-index run. Reports distinguish OS isolation from --no-index and
+retain independent human review as pending. No new public release or governance
+approval is asserted by this implementation.

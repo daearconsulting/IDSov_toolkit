@@ -371,3 +371,37 @@ class ProvenanceCatalog:
             print(f"    Classification: {r.classification}")
             print(f"    Source       : {r.data_source_name}")
             print()
+
+
+def run_lineage(run):
+    """Return a toolkit lineage graph without changing legacy record serialization.
+
+    This is a local review graph, not an IEEE/W3C conformance assertion or release
+    permission. Private parent relationships still require disclosure review.
+    """
+    from toolkit.contracts import Run
+
+    if not isinstance(run, Run):
+        raise ValueError("Expected a validated Run")
+    run.validate()
+    return {
+        "schema": "idsov-run-lineage-v1",
+        "run_id": run.run_id,
+        "activity": {
+            "workflow_digest": run.workflow_digest,
+            "code_digest": run.code_digest,
+            "environment_digest": run.environment_digest,
+            "policy_digest": run.policy_digest,
+        },
+        "inputs": dict(run.input_digests),
+        "artifacts": [
+            {
+                "id": a.artifact_id,
+                "sha256": a.sha256,
+                "parents": list(a.parents),
+                "classification": a.classification,
+                "publication_status": "pending",
+            }
+            for a in run.artifacts
+        ],
+    }

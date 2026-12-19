@@ -1,0 +1,15 @@
+schema_version: idsov-lifecycle-v1
+policy_id: teaching_mountain
+version: '1.0'
+nation_config: config/teaching_second_nation.yaml
+nation_config_digest: 80dc6a48233afd2b71f0d125d58d20f34c87308e64f8c453cffdfa996f538243
+simulation: true
+authorities:
+  - schema_version: idsov-lifecycle-v1
+    authority_id: fictional_mountain_steward
+    role: fictional_data_steward
+    actions: [execute, release]
+purposes: [classroom_drought_summary]
+recipients: [fictional_classroom_partner]
+classifications: [PUBLIC, COMMUNITY, RESTRICTED]
+release_review: requires_review

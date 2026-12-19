@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "tribal-data-sovereignty-toolkit"
-version = "1.0.0"
+version = "2.0.0rc1"
 requires-python = ">=3.10"
 dependencies = [
     "pyyaml>=6,<7",
@@ -16,6 +16,9 @@ dependencies = [
     "matplotlib>=3.8,<4",
     "openpyxl>=3.1,<4",
 ]
+
+[project.scripts]
+idsov = "toolkit.cli:main"
 
 [project.optional-dependencies]
 dev = ["pytest>=8,<9", "nbmake>=1.5,<2", "ruff>=0.6,<1"]

@@ -1,0 +1,15 @@
+schema_version: idsov-lifecycle-v1
+policy_id: teaching_river
+version: '1.0'
+nation_config: config/teaching_example.yaml
+nation_config_digest: 8c545facee13736fe70c530d334941e12d53620bce217a0ff3b4f9ec110f2c1f
+simulation: true
+authorities:
+  - schema_version: idsov-lifecycle-v1
+    authority_id: fictional_river_steward
+    role: fictional_data_steward
+    actions: [execute, release]
+purposes: [classroom_drought_summary]
+recipients: [fictional_classroom_partner]
+classifications: [PUBLIC, COMMUNITY, RESTRICTED]
+release_review: required
