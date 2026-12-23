@@ -1,6 +1,6 @@
-"""Explicit online preparation of reviewed, exact-version platform wheel locks."""
-
 from __future__ import annotations
+
+"""Explicit online preparation of reviewed, exact-version platform wheel locks."""
 
 import argparse
 import email
@@ -124,7 +124,7 @@ def main():
     args = parser.parse_args()
     if args.output.exists():
         parser.error("Refusing to replace an existing reviewed lock")
-    path = ROOT / "locks" / f"cp312-{args.target}.pins"
+    path = ROOT / "locks"/f"cp312-{args.target}.pins"
     pins = [
         Requirement(line)
         for line in path.read_text().splitlines()

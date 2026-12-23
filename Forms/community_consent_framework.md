@@ -13,7 +13,7 @@
 
 This framework describes how the [Nation Name] community's informed
 consent is obtained, maintained, and can be withdrawn for [Project Name].
-Select the applicable Nation policies and frameworks in Forms/framework_applicability.md. This draft does not establish consent.
+Select the applicable Nation policies and frameworks in Forms/framework_applicability.md.                          
 
 ## Scope
 
@@ -31,8 +31,8 @@ Data about Tribal lands and communities requires community-level consent
 through appropriate Tribal governance structures, not just individual
 informed consent from research participants.
 
-Designated body to review community consent: [Tribal Council / Natural Resources
-Department / Data Governance Committee / specify the appropriate body]
+Designated body to review community consent: [Tribal Council/Natural Resources
+Department/Data Governance Committee/specify the appropriate body]
 
 ## What We Are Consenting To
 
@@ -69,7 +69,7 @@ before this project concludes.
 ## Duration of Consent
 
 Consent granted under this framework applies for:
-[Project duration / specific date range / ongoing with annual review]
+[Project duration/specific date range/ongoing with annual review]
 
 Consent may be renewed, modified, or withdrawn at any time by:
 [Describe the process ex. resolution of Tribal Council, written notice
@@ -124,7 +124,7 @@ community through this research:
 
 Approval is pending until evidence, reviewer, and date are recorded:
 
-| Role | Name | Date | Signature / evidence reference |
+| Role | Name | Date | Signature/evidence reference |
 |---|---|---|---|
 | [Tribal Council Chair / Designee] | | | |
 | [Department Head] | | | |

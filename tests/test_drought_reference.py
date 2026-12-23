@@ -9,12 +9,12 @@ from toolkit.drought import prepare_annual
 from toolkit.workflows import drought_summary_v1, load_workflow
 
 ROOT = Path(__file__).resolve().parents[1]
-EXPECTED = ROOT / "examples/expected/drought_summary"
+EXPECTED = ROOT/"examples/expected/drought_summary"
 
 
 def assert_reference(output):
-    annual = pd.read_csv(output / "annual.csv")
-    expected = pd.read_csv(EXPECTED / "annual.csv")
+    annual = pd.read_csv(output/"annual.csv")
+    expected = pd.read_csv(EXPECTED/"annual.csv")
     assert len(annual) == len(expected) == 43
     for column in ("year", "drought_months", "extreme_months"):
         assert annual[column].tolist() == expected[column].tolist()
@@ -22,19 +22,19 @@ def assert_reference(output):
         expected.mean_pdsi.tolist(), abs=1e-10, rel=1e-12
     )
     pd.testing.assert_frame_equal(
-        pd.read_csv(output / "coverage.csv"), pd.read_csv(EXPECTED / "coverage.csv")
+        pd.read_csv(output/"coverage.csv"), pd.read_csv(EXPECTED / "coverage.csv")
     )
-    assert set(pd.read_csv(output / "coverage.csv").query("not included").year) == {
+    assert set(pd.read_csv(output/"coverage.csv").query("not included").year) == {
         1992,
         2024,
     }
 
 
 def test_adapter_against_independent_static_reference(tmp_path):
-    workflow = load_workflow(ROOT / "examples/workflows/drought_summary.yaml")
-    drought_summary_v1(ROOT / "examples/data/synthetic_pdsi.csv", tmp_path, workflow)
+    workflow = load_workflow(ROOT/"examples/workflows/drought_summary.yaml")
+    drought_summary_v1(ROOT/"examples/data/synthetic_pdsi.csv", tmp_path, workflow)
     assert_reference(tmp_path)
-    monthly = pd.read_csv(tmp_path / "monthly.csv")
+    monthly = pd.read_csv(tmp_path/"monthly.csv")
     assert len(monthly) == 45 * 12
     assert {"division_7_pdsi", "division_8_pdsi"} <= set(monthly)
     missing = monthly[monthly.date == "1992-04-01"].iloc[0]
@@ -93,9 +93,9 @@ def test_missing_value_sentinel_excludes_whole_year():
     ],
 )
 def test_adapter_rejects_malformed_observations(tmp_path, content):
-    source = tmp_path / "bad.csv"
+    source = tmp_path/"bad.csv"
     source.write_text(content)
-    workflow = load_workflow(ROOT / "examples/workflows/drought_summary.yaml")
+    workflow = load_workflow(ROOT/"examples/workflows/drought_summary.yaml")
     with pytest.raises(ValueError):
         drought_summary_v1(source, tmp_path, workflow)
-    assert not (tmp_path / "annual.csv").exists()
+    assert not (tmp_path/"annual.csv").exists()

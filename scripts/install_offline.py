@@ -1,6 +1,6 @@
-"""Install from a verified bundle into a new venv, using no index or resolver."""
-
 from __future__ import annotations
+
+"""Install from a verified bundle into a new venv, using no index or resolver."""
 
 import argparse
 import json
@@ -30,11 +30,11 @@ def clean_environment(workspace):
         PIP_DISABLE_PIP_VERSION_CHECK="1",
         PIP_CONFIG_FILE=os.devnull,
         MPLBACKEND="Agg",
-        MPLCONFIGDIR=str(workspace / "matplotlib"),
-        IPYTHONDIR=str(workspace / "ipython"),
-        JUPYTER_CONFIG_DIR=str(workspace / "jupyter-config"),
-        JUPYTER_RUNTIME_DIR=str(workspace / "jupyter-runtime"),
-        XDG_CACHE_HOME=str(workspace / "cache"),
+        MPLCONFIGDIR=str(workspace/"matplotlib"),
+        IPYTHONDIR=str(workspace/"ipython"),
+        JUPYTER_CONFIG_DIR=str(workspace/"jupyter-config"),
+        JUPYTER_RUNTIME_DIR=str(workspace/"jupyter-runtime"),
+        XDG_CACHE_HOME=str(workspace/"cache"),
     )
     return env
 
@@ -81,7 +81,7 @@ def install(bundle, environment, logs):
         "-r",
         str(bundle / "requirements.lock"),
     ]
-    with (logs / "install.log").open("w", encoding="utf-8") as output:
+    with (logs/"install.log").open("w", encoding="utf-8") as output:
         subprocess.run(
             command, check=True, env=env, stdout=output, stderr=subprocess.STDOUT
         )
@@ -111,7 +111,7 @@ d.metadata['Name'].lower().replace('_','-'):d.version for d in m.distributions()
         or details["python"] != manifest["python"]
     ):
         raise ValueError("Installed toolkit/interpreter version mismatch")
-    lock = json.loads((bundle / "locks/dependencies.json").read_text())
+    lock = json.loads((bundle/"locks/dependencies.json").read_text())
     expected = {p["name"]: p["version"] for p in lock["packages"]}
     expected["tribal-data-sovereignty-toolkit"] = manifest["version"]
     if details["packages"] != expected:

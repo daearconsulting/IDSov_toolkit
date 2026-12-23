@@ -1,0 +1,85 @@
+name: Windows delivery proof
+on:
+  pull_request:
+    paths:
+      - 'delivery/windows/**'
+      - 'scripts/*windows*'
+      - 'scripts/fetch_locked_wheels.py'
+      - 'toolkit/**'
+      - 'config/**'
+      - 'examples/**'
+      - 'locks/**'
+      - 'docs/**'
+      - 'Forms/**'
+      - 'pyproject.toml'
+      - 'scripts/offline_common.py'
+      - 'scripts/install_offline.py'
+      - 'scripts/lock_offline_dependencies.py'
+      - 'tests/test_windows_delivery.py'
+      - '.github/workflows/windows-delivery.yml'
+  workflow_dispatch:
+    inputs:
+      run_clean_sandbox:
+        description: 'Use the separately provisioned maintainer Windows Sandbox runner'
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: windows-2022
+    steps:
+      - uses: actions/checkout@v4
+      - uses: conda-incubator/setup-miniconda@be893c923ea9cf1cf7cd510fbdde27c7e18cbdcb # v4
+        with:
+          miniforge-version: '25.3.1-0'
+          python-version: '3.12.12'
+          activate-environment: idsov-ci
+          auto-activate: false
+          channels: conda-forge
+          channel-priority: strict
+      - name: Select build interpreter
+        shell: pwsh
+        run: |
+          "$env:CONDA\envs\idsov-ci" | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
+          "$env:CONDA\envs\idsov-ci\Library\bin" | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
+          "$env:CONDA\envs\idsov-ci\Scripts" | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
+      - run: python -m pip install packaging==25.0
+      - run: python scripts/fetch_locked_wheels.py --lock delivery/windows/cp312-build.json --pins delivery/windows/cp312-build.pins --wheelhouse work/windows-wheels
+      - run: python scripts/build_windows_app.py --wheelhouse work/windows-wheels --work work/windows-build --destination work/idsov-windows-proof.zip
+      - name: Verify relocation and bundled runtime (not a clean-offline claim)
+        run: python scripts/verify_windows_app.py --app work/windows-build/dist/IDSov --work work/windows-local-check
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: windows-packaging-proof
+          path: |
+            work/idsov-windows-proof.zip*
+            work/windows-build/build-report.json
+            work/windows-build/logs
+            work/windows-local-check/verification-report.json
+
+  clean-sandbox:
+    # No such runner is assumed/provisioned by this repository. Explicit manual
+    # dispatch only; never run fork/untrusted PR code on a self-hosted machine.
+    if: github.event_name == 'workflow_dispatch' && inputs.run_clean_sandbox
+    needs: build
+    runs-on: [self-hosted, Windows, X64, idsov-disposable-sandbox]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: windows-packaging-proof
+          path: work/incoming
+      - name: Extract the build artifact from this workflow
+        shell: powershell
+        run: |
+          Expand-Archive -LiteralPath work/incoming/idsov-windows-proof.zip -DestinationPath work/candidate
+          ./scripts/test_windows_sandbox.ps1 -AppRoot work/candidate -Work work/sandbox-proof
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: clean-windows-sandbox-evidence
+          path: work/sandbox-proof

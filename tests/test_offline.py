@@ -18,24 +18,24 @@ ROOT = Path(__file__).resolve().parents[1]
 
 def test_demo_is_explicitly_fictional_and_reproducible(tmp_path, monkeypatch):
     monkeypatch.setenv(
-        "IDSOV_CONFIG", str(tmp_path / "unavailable-working-config.yaml")
+        "IDSOV_CONFIG", str(tmp_path/"unavailable-working-config.yaml")
     )
-    report = run_demo(ROOT, tmp_path / "exercise")
+    report = run_demo(ROOT, tmp_path/"exercise")
     assert report["simulation"] and all(report["checks"].values())
     assert report["independent_human_review"] == "not_performed"
     assert not report["verification"]["authorization_current"]
     first, second = map(Path, report["run_directories"])
     for name in ["monthly.csv", "annual.csv", "coverage.csv"]:
-        assert (first / "results" / name).read_bytes() == (
-            second / "results" / name
+        assert (first/"results"/name).read_bytes() == (
+            second/"results"/name
         ).read_bytes()
     with pytest.raises(FileExistsError):
-        run_demo(ROOT, tmp_path / "exercise")
+        run_demo(ROOT, tmp_path/"exercise")
 
 
 def test_notebook_12_has_no_stored_execution_or_real_configuration():
     notebook = json.loads(
-        (ROOT / "Notebooks/12_local_analysis_authorized_export.ipynb").read_text()
+        (ROOT/"Notebooks/12_local_analysis_authorized_export.ipynb").read_text()
     )
     code = [cell for cell in notebook["cells"] if cell["cell_type"] == "code"]
     assert all(
@@ -97,7 +97,7 @@ def mini_bundle(tmp_path):
         "demo/fixture.txt": body,
         "bundle_manifest.json": json.dumps(manifest).encode(),
     }
-    return tmp_path / "bundle.zip", files, manifest
+    return tmp_path/"bundle.zip", files, manifest
 
 
 def write_bundle(path, files):
@@ -115,7 +115,7 @@ def test_bundle_extract_verifies_exact_inventory_and_hashes(mini_bundle, tmp_pat
     destination = tmp_path / "extracted"
     assert extract_bundle(path, destination, sha(path)) == manifest
     assert verify_directory(destination) == manifest
-    (destination / "extra").write_text("not reviewed")
+    (destination/"extra").write_text("not reviewed")
     with pytest.raises(ValueError, match="Unexpected"):
         verify_directory(destination)
 
@@ -145,13 +145,13 @@ def test_invalid_bundle_cannot_be_installed(mini_bundle, tmp_path, change):
             info.external_attr = (stat.S_IFLNK | 0o777) << 16
             archive.writestr(info, b"elsewhere")
     with pytest.raises(ValueError):
-        extract_bundle(path, tmp_path / "extracted")
-    assert not (tmp_path / "escape").exists()
+        extract_bundle(path, tmp_path/"extracted")
+    assert not (tmp_path/"escape").exists()
 
 
 def test_reviewed_locks_match_pins_and_platform_inventory():
     for target in ["windows-x64", "linux-x64"]:
-        lock = json.loads((ROOT / "locks" / f"cp312-{target}.json").read_text())
+        lock = json.loads((ROOT/"locks"/f"cp312-{target}.json").read_text())
         assert lock["pins_sha256"] == sha(ROOT / "locks" / f"cp312-{target}.pins")
         assert lock["python"] == "3.12.12" and lock["target"] == target
         names = {p["name"] for p in lock["packages"]}

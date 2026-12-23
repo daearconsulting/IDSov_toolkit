@@ -34,4 +34,4 @@ has not been assessed clause by clause for this implementation. JSON exports use
 Before making a conformance claim, review the full recommended practice, map
 each applicable requirement to implementation and evidence, identify omissions,
 and record the reviewer's conclusions. The question IDs prefixed IEEE are local
-review prompts, not official clause identifiers.
+review prompts only and not official.

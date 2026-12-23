@@ -27,14 +27,14 @@ def test_cli_registry_initialization(tmp_path, capsys):
     root = Path(__file__).resolve().parents[1]
     flags = [
         "--config",
-        str(root / "config/teaching_example.yaml"),
+        str(root/"config/teaching_example.yaml"),
         "--policy",
-        str(root / "config/policies/teaching_river.yaml"),
+        str(root/"config/policies/teaching_river.yaml"),
         "--registry",
-        str(tmp_path / "authority"),
+        str(tmp_path/"authority"),
         "--simulate",
         "--definition",
-        str(root / "config/registries/teaching_river.json"),
+        str(root/"config/registries/teaching_river.json"),
     ]
     assert main(["init-registry", *flags]) == 0
     capsys.readouterr()
@@ -43,9 +43,9 @@ def test_cli_registry_initialization(tmp_path, capsys):
 
 
 def test_cli_record_check_inspect_revoke(completed, settings, tmp_path, capsys):
-    metadata = tmp_path / "metadata.json"
+    metadata = tmp_path/"metadata.json"
     _write(metadata, {"title": "Synthetic classroom demonstration"})
-    request = tmp_path / "request.json"
+    request = tmp_path/"request.json"
     flags = args(settings)
     assert (
         main(
@@ -76,7 +76,7 @@ def test_cli_record_check_inspect_revoke(completed, settings, tmp_path, capsys):
         supersedes=None,
         scope_digest=response["scope_digest"],
     )
-    decision = tmp_path / "release.json"
+    decision = tmp_path/"release.json"
     _write(decision, auth)
     context = [
         *flags,
@@ -96,7 +96,7 @@ def test_cli_record_check_inspect_revoke(completed, settings, tmp_path, capsys):
         json.loads(capsys.readouterr().out)["record"]["authorization_id"]
         == "release-cli"
     )
-    revoke = tmp_path / "revoke.json"
+    revoke = tmp_path/"revoke.json"
     auth.update(
         authorization_id="revoke-cli",
         decision="revoked",

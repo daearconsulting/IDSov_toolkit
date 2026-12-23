@@ -14,3 +14,5 @@ examples/workflows/*.yaml text eol=lf
 examples/workflows/*.json text eol=lf
 examples/expected/drought_summary/*.csv text eol=lf
 examples/expected/drought_summary/*.py text eol=lf
+delivery/windows/*.pins text eol=lf
+delivery/windows/*.json text eol=lf

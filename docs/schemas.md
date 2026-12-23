@@ -29,20 +29,18 @@ conditions, not unconditional permission. Free-text conditions require human rev
 they are not executable expressions.
 
 - Workflow inputs/outputs are distinct nonempty lists of safe relative paths.
-  network is disabled. entry_point is a registry key, never permission to import
-  or execute arbitrary code. The M1 registry resolves reviewed built-ins only.
+  network is disabled. entry_point is a registry key. The M1 registry resolves reviewed built-ins only.
 - Authority actions are distinct execute/release values. Authorities must have
   unique IDs. Policy purposes, recipients and classifications are nonempty distinct
   lists. Classifications are uninterpreted labels; UNCLASSIFIED and GITIGNORED fail.
 - Policy release_review is required, requires_review or deny. required means an
   explicit scoped steward decision is needed; requires_review represents an
   unresolved governance step that must block automatic action; deny prohibits the
-  proposed release. These are profile declarations, not evaluated decisions.
+  proposed release. These are profile declarations only.
 - Artifact release_state is pending only in v1. Authorization is represented
-  separately, rather than mutating an artifact into an approved state. Parents
-  are input or artifact IDs. Self-parenting and duplicate parents fail.
-- Run status is completed or failed; these are finalized records, not mutable
-  progress records. Timestamps must include UTC; finish cannot precede start.
+  separately. Parents are input or artifact IDs. Self-parenting and duplicate parents fail.
+- Run status is completed or failed; these are finalized records. 
+Timestamps must include UTC; finish cannot precede start.
   Completed runs require artifacts. Input/artifact IDs cannot collide; missing
   lineage parents and cycles fail. Synthetic demonstration runs require simulation.
   code_digest identifies the toolkit source snapshot;
@@ -55,8 +53,8 @@ they are not executable expressions.
   chains require contextual checks in M2. scope_digest binds the complete release
   request for release; execution scope specification is documented below.
 - ReleaseRequest artifact_digests maps opaque artifact IDs to hashes; recipients
-  are distinct and nonempty. metadata is the exact proposed export metadata, not
-  private provenance. Changing any field changes the request content digest.
+  are distinct and nonempty. metadata is the exact proposed export metadata. 
+  Changing any field changes the request content digest.
 - ExportManifest members maps safe package-relative paths to hashes. Members must
   be nonempty; they exclude the manifest itself to avoid self-referential hashing.
   request_digest binds the approved request. release_reference must be selected
@@ -71,14 +69,12 @@ archive collisions and filesystem containment require exporter checks in M3.
 canonical_json uses Python JSON with sorted mapping keys, compact separators,
 ensure_ascii=False and allow_nan=False. UTF-8 encoding is hashed with SHA-256.
 This toolkit profile is not a claim of RFC 8785 or cross-language canonicalization.
-It does not normalize Unicode or equate floating-point/integer representations.
-content_digest is computed, never a self-referential field stored in the record.
-file_digest hashes exact file bytes in streaming chunks. Hashes establish content
-binding and change detection, not identity or authorization authenticity.
+content_digest is computed. file_digest hashes exact file bytes in streaming chunks. 
+Hashes establish content binding and change detection only.
 
 Policy nation_config is a repository-relative documentation reference. The actual
 file is supplied explicitly as config_path, and its bytes must match
-nation_config_digest; no path is fetched automatically. The fictional bound configs
+nation_config_digest. The fictional bound configs
 have LF checkout rules in .gitattributes so their hashes survive Windows/Linux
 checkout. Any intentional config edit requires reviewing and regenerating its
 policy binding. .gitattributes does not automatically bind future policy files.
@@ -97,9 +93,8 @@ print(policy.content_digest)
 ```
 
 Loading validates the existing Nation configuration, exact content binding and
-classification membership. It does not provision authorities, evaluate a release
-or trust an evidence reference. operational=True rejects simulation/teaching
-profiles; it is a mode guard, not production deployment certification.
+classification membership. operational=True rejects simulation/teaching
+profiles.
 
 ## Fictional profiles
 
@@ -109,7 +104,7 @@ pending additional governance resolution. Neither grants export permission. M2
 will demonstrate different evaluated outcomes using these declarations.
 
 Schema changes must use a new supported version and documented migration. Do not
-silently discard fields or migrate publication_status into authorization.
+silently discard fields or migrate publication_status.
 
 ## M1 execution scopes and runtime provenance
 
@@ -130,7 +125,9 @@ Run.code_digest binds a mapping of normalized UTF-8 toolkit source-file digests
 and dirty state where available, or installed distribution/RECORD metadata.
 Source content, rather than Git cleanliness, identifies the code executed.
 This is not a wheel-file checksum or a claim that version strings identify all
-native dependency builds. Offline installation and native platform locks are M4.
+native dependency builds. [Assisted offline installation](offline_install.md)
+uses the separate platform wheel locks. They do not identify a standalone Windows
+application or an ArcGIS runtime; those interfaces remain planned and untested.
 
 ## M2 registry and release review contracts
 
@@ -140,12 +137,11 @@ simulation, grants. Grant fields: authority_id, role, principal, actions, purpos
 recipients, artifact_ids, classifications, active, valid_from, expires_utc. Scope
 lists are distinct and nonempty; expiry is nullable and must follow valid_from.
 Registry IDs and principals are explicitly fictional in simulation mode. The
-operational permission and principal checks are contextual, not schema validation.
+operational permission and principal checks are contextual only.
 
 ReleaseReview uses idsov-lifecycle-v1 with request (a nested ReleaseRequest) and
 run_digest. Authorization.scope_digest binds ReleaseReview.content_digest for
 release, covering the complete underlying run as well as the M0 request fields.
-Bare legacy requests do not establish operational release permission.
 
 The decision database is a locally protected SQLite store with an immutable ID
 key, a unique root per scope/action, and a unique predecessor link. API intake
@@ -165,6 +161,5 @@ JSON object, canonically serialized with one LF.
 
 The stored ZIP container has fixed timestamps, sorted portable names and no
 comments/extra fields. The verifier rejects unsupported container features and
-checks integrity; it never treats an embedded manifest as issuer authentication
-or proof of current authorization. See [authorized export](authorized_export.md)
+checks integrity. See [authorized export](authorized_export.md)
 for limits, trust bindings and teaching-mode behavior.

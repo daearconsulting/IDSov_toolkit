@@ -8,6 +8,6 @@ authors:
     orcid: https://orcid.org/0009-0003-0022-1452
 version: 2.0.0rc1
 doi: https://doi.org/10.5281/zenodo.21405018
-# Development release candidate; no new public release date asserted.
+# Development release candidate.
 license: GNU Affero GPL 3.0
 repository-code: https://github.com/daearconsulting/IDSov_toolkit

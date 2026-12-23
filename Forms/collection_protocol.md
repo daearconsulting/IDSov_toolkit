@@ -32,4 +32,4 @@ Draft. Fill in the fields and record evidence before describing a decision as co
 
 **Access revocation and departed staff process:** [Complete]
 
-**Approval status / evidence / reviewer / date:** [Complete]
+**Approval status/evidence/reviewer/date:** [Complete]

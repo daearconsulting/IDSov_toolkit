@@ -1,9 +1,11 @@
 """Reproduce a synthetic workflow via the installed package, outside its checkout."""
 
 import argparse
+import contextlib
 import csv
 import importlib
 import importlib.metadata as metadata
+import io
 import json
 import math
 import sys
@@ -13,7 +15,7 @@ from pathlib import Path
 
 def reproduce(assets, workspace):
     import toolkit
-    from toolkit.demo import run_demo
+    from toolkit.cli import main as cli_main
 
     assets = Path(assets).resolve(strict=True)
     workspace = Path(workspace).absolute()
@@ -31,15 +33,29 @@ def reproduce(assets, workspace):
         "openpyxl",
     ):
         importlib.import_module(name)
-    report = run_demo(assets, workspace)
+    output = io.StringIO()
+    with contextlib.redirect_stdout(output):
+        status = cli_main(
+            [
+                "guided-demo",
+                "--assets-root",
+                str(assets),
+                "--workspace",
+                str(workspace),
+                "--simulate",
+            ]
+        )
+    if status != 0:
+        raise ValueError(f"Guided demonstration failed: {output.getvalue()}")
+    report = json.loads(output.getvalue())
     directories = [Path(p) for p in report["run_directories"]]
 
     def rows(path):
         with path.open(encoding="utf-8", newline="") as stream:
             return list(csv.DictReader(stream))
 
-    annual = rows(directories[0] / "results/annual.csv")
-    expected = rows(assets / "examples/expected/drought_summary/annual.csv")
+    annual = rows(directories[0]/"results/annual.csv")
+    expected = rows(assets/"examples/expected/drought_summary/annual.csv")
     if len(annual) != 43 or len(expected) != 43:
         raise AssertionError("Expected 43 complete annual rows")
     for actual, reference in zip(annual, expected, strict=True):
@@ -53,15 +69,15 @@ def reproduce(assets, workspace):
             rel_tol=1e-12,
         ):
             raise AssertionError("Independent PDSI reference mismatch")
-    coverage = rows(directories[0] / "results/coverage.csv")
-    if coverage != rows(assets / "examples/expected/drought_summary/coverage.csv"):
+    coverage = rows(directories[0]/"results/coverage.csv")
+    if coverage != rows(assets/"examples/expected/drought_summary/coverage.csv"):
         raise AssertionError("Independent coverage reference mismatch")
     excluded = [int(row["year"]) for row in coverage if row["included"] == "False"]
     if excluded != [1992, 2024]:
         raise AssertionError("Incomplete years were not excluded")
     for name in ("monthly.csv", "annual.csv", "coverage.csv"):
-        if (directories[0] / "results" / name).read_bytes() != (
-            directories[1] / "results" / name
+        if (directories[0]/"results"/name).read_bytes() != (
+            directories[1]/"results"/name
         ).read_bytes():
             raise AssertionError("Repeated local analysis changed CSV bytes")
     with zipfile.ZipFile(report["package"]) as archive:
@@ -73,7 +89,7 @@ def reproduce(assets, workspace):
             raise AssertionError("Unexpected export package members")
         if (
             archive.read("artifacts/annual.csv")
-            != (directories[0] / "results/annual.csv").read_bytes()
+            != (directories[0]/"results/annual.csv").read_bytes()
         ):
             raise AssertionError("Export changed analytical bytes")
         if not json.loads(archive.read("manifest.json"))["simulation"]:
@@ -88,6 +104,7 @@ def reproduce(assets, workspace):
             "independent_static_references": True,
             "repeat_csv_bytes": True,
             "exact_package_inventory": True,
+            "guided_cli_with_preflight": True,
         },
         "native_imports": "passed",
         "complete_years": 43,

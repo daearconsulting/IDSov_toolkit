@@ -20,6 +20,7 @@ from toolkit.authorization import (
 )
 from toolkit.contracts import Authorization, Policy, Run, canonical_json, digest
 from toolkit.export import export_package, verify_package
+from toolkit.readiness import diagnostic, preflight
 from toolkit.release import ReleaseReview, release_context, request_release
 from toolkit.runner import RunFailed, _json, _write, prepare, run, runtime_lock
 
@@ -27,6 +28,14 @@ from toolkit.runner import RunFailed, _json, _write, prepare, run, runtime_lock
 def main(argv=None) -> int:
     parser = argparse.ArgumentParser(prog="idsov")
     commands = parser.add_subparsers(dest="command", required=True)
+    for name in ("preflight", "guided-demo"):
+        command = commands.add_parser(
+            name, help="Fictional operator readiness exercise"
+        )
+        command.add_argument("--assets-root", required=True, type=Path)
+        command.add_argument("--workspace", type=Path, required=name == "guided-demo")
+        command.add_argument("--lock", type=Path)
+        command.add_argument("--simulate", action="store_true")
     lock = commands.add_parser(
         "environment-lock", help="Capture exact workflow versions"
     )
@@ -92,6 +101,30 @@ def main(argv=None) -> int:
             command.add_argument("--workspace", required=True, type=Path)
     args = parser.parse_args(argv)
     try:
+        if args.command in {"preflight", "guided-demo"}:
+            report = preflight(
+                args.assets_root,
+                simulate=args.simulate,
+                workspace=args.workspace,
+                lock=args.lock,
+            )
+            if args.command == "preflight" or not report["ready"]:
+                print(canonical_json(report))
+                return 0 if report["ready"] else 2
+            from toolkit.demo import run_demo
+
+            print(
+                "Synthetic teaching exercise only; no real approval. "
+                "Independent human review is pending.",
+                file=sys.stderr,
+            )
+
+            def progress(code, message):
+                print(f"[{code}] {message}", file=sys.stderr)
+
+            result = run_demo(args.assets_root, args.workspace, progress=progress)
+            print(canonical_json(result))
+            return 0
         if args.command == "verify-package":
             review = (
                 ReleaseReview.from_dict(read_json(args.request))
@@ -259,7 +292,7 @@ def main(argv=None) -> int:
             print(canonical_json(result))
         return 0
     except RunFailed as error:
-        print(str(error), file=sys.stderr)
+        print(diagnostic(error), file=sys.stderr)
         return 1
     except (
         ValueError,
@@ -269,7 +302,7 @@ def main(argv=None) -> int:
         yaml.YAMLError,
         sqlite3.Error,
     ) as error:
-        print(f"idsov: {error}", file=sys.stderr)
+        print(diagnostic(error), file=sys.stderr)
         return 2
 
 

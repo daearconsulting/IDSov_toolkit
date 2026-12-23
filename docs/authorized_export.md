@@ -23,8 +23,7 @@ optional --request argument binds verification to a locally trusted ReleaseRevie
 the private request envelope is not shipped inside the package.
 
 You may add --metadata outputs/release_metadata.json to export. Its JSON values
-must exactly match the approved request metadata. Input formatting/whitespace is
-not authorization scope: the output always uses the toolkit's canonical UTF-8 JSON
+must exactly match the approved request metadata. The output always uses the toolkit's canonical UTF-8 JSON
 plus one LF. Any changed value, key, recipient, purpose, condition, artifact
 selection or run binding requires a new review and decision.
 
@@ -127,8 +126,7 @@ paths and canonical JSON. This is a toolkit format, not a generic ZIP validator.
 A valid package is internally consistent. Without an independently trusted review
 or package digest, an attacker could rewrite content and its embedded hashes.
 The verifier therefore reports issuer_authenticated=false and
-authorization_current=false, even when request_bound=true. It does not infer
-current authority, expiry or revocation from offline bytes. Re-run the online
+authorization_current=false, even when request_bound=true. Re-run the online
 check-decision/export flow against the current local registry for those checks.
 
 Tests cover blocked unrecorded export, exact artifact/metadata bytes, expiry and

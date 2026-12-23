@@ -23,17 +23,22 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--lock", required=True, type=Path)
     parser.add_argument("--wheelhouse", required=True, type=Path)
+    parser.add_argument(
+        "--pins",
+        type=Path,
+        help="Explicit packaging pins; defaults to the platform lock pins",
+    )
     args = parser.parse_args()
     lock = read_json(args.lock)
     target = lock["target"]
-    pins_path = ROOT / "locks" / f"cp312-{target}.pins"
+    pins_path = args.pins or ROOT / "locks" / f"cp312-{target}.pins"
     if sha(pins_path) != lock["pins_sha256"]:
         raise ValueError("Pins changed after lock review")
     args.wheelhouse.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(
         prefix="idsov-fetch-", dir=args.wheelhouse.parent
     ) as work:
-        requirements = Path(work) / "requirements.txt"
+        requirements = Path(work)/"requirements.txt"
         requirements.write_text(
             "\n".join(
                 f"{p['name']}=={p['version']} --hash=sha256:{p['sha256']}"

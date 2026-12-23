@@ -45,7 +45,7 @@ def released(completed, settings, tmp_path):
         registry_path=settings["registry_path"],
         simulate=True,
     )
-    data = _json(completed[0] / "authorization.json")
+    data = _json(completed[0]/"authorization.json")
     data.update(
         authorization_id="approved-release",
         action="release",
@@ -56,18 +56,18 @@ def released(completed, settings, tmp_path):
     record_decision(
         settings["registry_path"], completed[1], context, auth, simulate=True
     )
-    decision = tmp_path / "decision.json"
+    decision = tmp_path/"decision.json"
     _write(decision, auth.to_dict())
-    destination = tmp_path / "published"
+    destination = tmp_path/"published"
     destination.mkdir()
     args = dict(
         run_dir=completed[0],
-        request_path=tmp_path / "request.json",
+        request_path=tmp_path/"request.json",
         authorization_path=decision,
         config_path=settings["config_path"],
         policy_path=settings["policy_path"],
         registry_path=settings["registry_path"],
-        destination=destination / "release.zip",
+        destination=destination/"release.zip",
         simulate=True,
     )
     return args, review, auth, completed[1], context
@@ -109,7 +109,7 @@ def test_exact_allowlisted_package_and_no_private_provenance(released):
         }
         assert (
             archive.read("artifacts/annual.csv")
-            == (args["run_dir"] / "results/annual.csv").read_bytes()
+            == (args["run_dir"] /"results/annual.csv").read_bytes()
         )
         assert (
             archive.read("metadata.json")
@@ -149,10 +149,10 @@ def test_exact_allowlisted_package_and_no_private_provenance(released):
 def test_changed_content_or_approval_never_publishes(released, tmp_path, target):
     args, _, _, _, _ = released
     if target == "artifact":
-        path = args["run_dir"] / "results/annual.csv"
+        path = args["run_dir"] /"results/annual.csv"
         path.write_bytes(path.read_bytes() + b"\n")
     elif target == "metadata":
-        metadata = tmp_path / "metadata.json"
+        metadata = tmp_path/"metadata.json"
         _write(metadata, {"title": "unapproved"})
         args["metadata_path"] = metadata
     elif target == "request":
@@ -172,9 +172,9 @@ def test_changed_content_or_approval_never_publishes(released, tmp_path, target)
     elif target == "mode":
         args["simulate"] = False
     else:
-        data = _json(args["run_dir"] / "run.json")
+        data = _json(args["run_dir"] /"run.json")
         data["status"] = "failed"
-        _write(args["run_dir"] / "run.json", data)
+        _write(args["run_dir"] /"run.json", data)
     with pytest.raises(ValueError):
         export_package(**args)
     assert_no_deliverable(args)
@@ -219,7 +219,7 @@ def test_change_during_staging_is_rechecked_and_cleanup_is_complete(
 
             monkeypatch.setattr(authority, "datetime", Later)
         elif change == "registry":
-            definition = _json(args["registry_path"] / "registry.json")
+            definition = _json(args["registry_path"] /"registry.json")
             definition["grants"][0]["active"] = False
             update_registry(
                 args["registry_path"],
@@ -615,12 +615,12 @@ def test_final_acl_inspection_precedes_fresh_expiry_check(released, monkeypatch)
 
 def test_parent_components_cannot_bypass_destination_separation(released):
     args, _, _, _, _ = released
-    outside = args["run_dir"].parent / "outside"
+    outside = args["run_dir"].parent/"outside"
     outside.mkdir()
     args["destination"] = outside / ".." / args["run_dir"].name / "inside-run.zip"
     with pytest.raises(ValueError, match="DESTINATION_MUST_BE_SEPARATE"):
         export_package(**args)
-    assert not (args["run_dir"] / "inside-run.zip").exists()
+    assert not (args["run_dir"] /"inside-run.zip").exists()
 
 
 def test_unknown_zip_version_is_rejected_cleanly(simple_package):

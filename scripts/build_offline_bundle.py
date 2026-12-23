@@ -33,16 +33,16 @@ def build(target, lock_path, wheelhouse, destination):
     lock = read_json(lock_path)
     if lock["schema_version"] != "idsov-wheel-lock-v1" or lock["target"] != target:
         raise ValueError("Wheel lock target/version mismatch")
-    if sha(ROOT / "locks" / f"cp312-{target}.pins") != lock["pins_sha256"]:
+    if sha(ROOT / "locks"/f"cp312-{target}.pins") != lock["pins_sha256"]:
         raise ValueError("Dependency pins changed after locking")
-    asset_lock = read_json(ROOT / "locks/demo-assets.json")
+    asset_lock = read_json(ROOT/"locks/demo-assets.json")
     if (
         asset_lock["schema_version"] != "idsov-demo-assets-v1"
         or asset_lock["simulation"] is not True
     ):
         raise ValueError("Invalid teaching-asset lock")
     for name, expected_hash in asset_lock["members"].items():
-        if sha(ROOT / name) != expected_hash:
+        if sha(ROOT/name) != expected_hash:
             raise ValueError(f"Teaching asset changed after locking: {name}")
     import importlib.metadata as metadata
 
@@ -64,21 +64,21 @@ def build(target, lock_path, wheelhouse, destination):
         prefix="idsov-build-", dir=destination.parent
     ) as temporary:
         temporary = Path(temporary)
-        source = temporary / "source"
+        source = temporary/"source"
         source.mkdir()
         (source / "toolkit").mkdir()
-        for path in sorted((ROOT / "toolkit").glob("*.py")):
-            (source / "toolkit" / path.name).write_text(
+        for path in sorted((ROOT/"toolkit").glob("*.py")):
+            (source / "toolkit"/path.name).write_text(
                 path.read_text(encoding="utf-8-sig"), encoding="utf-8", newline="\n"
             )
         for name in ["pyproject.toml", "LICENSE"]:
             (source / name).write_text(
-                (ROOT / name).read_text(encoding="utf-8-sig"),
+                (ROOT/name).read_text(encoding="utf-8-sig"),
                 encoding="utf-8",
                 newline="\n",
             )
         bundle = temporary / "bundle"
-        (bundle / "wheelhouse").mkdir(parents=True)
+        (bundle/"wheelhouse").mkdir(parents=True)
         env = dict(
             os.environ,
             SOURCE_DATE_EPOCH="1767225600",
@@ -111,22 +111,22 @@ def build(target, lock_path, wheelhouse, destination):
             check=True,
             env=env,
         )
-        toolkit_wheels = list((bundle / "wheelhouse").glob("*.whl"))
+        toolkit_wheels = list((bundle/"wheelhouse").glob("*.whl"))
         if len(toolkit_wheels) != 1:
             raise ValueError("Expected exactly one toolkit wheel")
         wheel = toolkit_wheels[0]
         version = re.search(
-            r'^version = "([^"]+)"', (ROOT / "pyproject.toml").read_text(), re.M
+            r'^version = "([^"]+)"', (ROOT/"pyproject.toml").read_text(), re.M
         )[1]
         for package in lock["packages"]:
             shutil.copyfile(
-                Path(wheelhouse) / package["filename"],
-                bundle / "wheelhouse" / package["filename"],
+                Path(wheelhouse)/package["filename"],
+                bundle/"wheelhouse"/package["filename"],
             )
-        (bundle / "locks").mkdir()
-        shutil.copyfile(lock_path, bundle / "locks/dependencies.json")
+        (bundle/"locks").mkdir()
+        shutil.copyfile(lock_path, bundle/"locks/dependencies.json")
         shutil.copyfile(
-            ROOT / "locks/demo-assets.json", bundle / "locks/demo-assets.json"
+            ROOT/"locks/demo-assets.json", bundle/"locks/demo-assets.json"
         )
         requirements = [
             f"{p['name']}=={p['version']} --hash=sha256:{p['sha256']}"
@@ -135,10 +135,11 @@ def build(target, lock_path, wheelhouse, destination):
         requirements.append(
             f"tribal-data-sovereignty-toolkit=={version} --hash=sha256:{sha(wheel)}"
         )
-        (bundle / "requirements.lock").write_text(
+        (bundle/"requirements.lock").write_text(
             "\n".join(sorted(requirements)) + "\n", encoding="utf-8"
         )
         assets = [
+            "locks/demo-assets.json",
             "config/teaching_example.yaml",
             "config/teaching_second_nation.yaml",
             "config/policies/teaching_river.yaml",
@@ -156,7 +157,7 @@ def build(target, lock_path, wheelhouse, destination):
             "Notebooks/12_local_analysis_authorized_export.ipynb",
         ]
         for name in assets:
-            target_path = bundle / "demo" / name
+            target_path = bundle/"demo"/name
             target_path.parent.mkdir(parents=True, exist_ok=True)
             if name.endswith(".ipynb"):
                 notebook = read_json(ROOT / name)
@@ -169,33 +170,57 @@ def build(target, lock_path, wheelhouse, destination):
                     encoding="utf-8",
                 )
             else:
-                shutil.copyfile(ROOT / name, target_path)
+                shutil.copyfile(ROOT/name, target_path)
         for name in [
+            "operator_start.md",
+            "operator_start.html",
+            "maintainer_delivery.md",
+            "windows_packaging.md",
+            "pilot_support_matrix.md",
+            "pilot_acceptance.md",
+            "quickstart.md",
+            "teaching_guide.md",
+            "reproduction_status.md",
             "offline_install.md",
             "reproducibility.md",
             "local_demo.md",
+            "operator_readiness.md",
             "steward_review.md",
             "authorized_export.md",
         ]:
             (bundle / "docs").mkdir(exist_ok=True)
-            shutil.copyfile(ROOT / "docs" / name, bundle / "docs" / name)
-        (bundle / "scripts").mkdir()
+            shutil.copyfile(ROOT/"docs"/name, bundle/"docs"/name)
+        for name in [
+            "project_brief.md",
+            "framework_applicability.md",
+            "collection_protocol.md",
+            "evidence_and_approvals.md",
+            "stewardship_handoff.md",
+            "data_sovereignty_statement.md",
+            "community_consent_framework.md",
+            "ieee_2890_compliance_checklist.xlsx",
+            "tribal_data_catalog.xlsx",
+            "provenance_record.xlsx",
+        ]:
+            (bundle/"Forms").mkdir(exist_ok=True)
+            shutil.copyfile(ROOT/"Forms"/name, bundle/"Forms"/name)
+        (bundle/"scripts").mkdir()
         for name in [
             "offline_common.py",
             "install_offline.py",
             "verify_offline_bundle.py",
             "reproduce_offline.py",
         ]:
-            shutil.copyfile(ROOT / "scripts" / name, bundle / "scripts" / name)
-        shutil.copyfile(ROOT / "LICENSE", bundle / "LICENSE")
+            shutil.copyfile(ROOT/"scripts"/name, bundle/"scripts"/name)
+        shutil.copyfile(ROOT/"LICENSE", bundle/"LICENSE")
         for relative in [
             "pyproject.toml",
             "LICENSE",
-            *[f"toolkit/{p.name}" for p in (source / "toolkit").glob("*.py")],
+            *[f"toolkit/{p.name}" for p in (source/"toolkit").glob("*.py")],
         ]:
-            copied = bundle / "source" / relative
+            copied = bundle/"source"/relative
             copied.parent.mkdir(parents=True, exist_ok=True)
-            shutil.copyfile(source / relative, copied)
+            shutil.copyfile(source/relative, copied)
         manifest = {
             "schema_version": "idsov-offline-bundle-v1",
             "target": target,
@@ -212,11 +237,11 @@ def build(target, lock_path, wheelhouse, destination):
                 if p.is_file()
             },
         }
-        (bundle / "bundle_manifest.json").write_text(
+        (bundle/"bundle_manifest.json").write_text(
             json.dumps(manifest, sort_keys=True, indent=2) + "\n", encoding="utf-8"
         )
         verify_directory(bundle)
-        archive_path = temporary / "bundle.zip"
+        archive_path = temporary/"bundle.zip"
         with zipfile.ZipFile(
             archive_path, "w", compression=zipfile.ZIP_STORED
         ) as archive:

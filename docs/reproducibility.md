@@ -1,8 +1,14 @@
 # Reproducibility and independent review
 
-The automated acceptance case is fictional local drought analysis → governed
-outputs → authorized simulated export. This release candidate does not assert
-Nation approval, conformance certification or an independent human review.
+The automated acceptance case is fictional local drought analysis -> governed
+outputs -> authorized simulated export. This release candidate does not confer
+Nation approval or conformance certification.
+
+Program staff start with [the operator guide](operator_start.md); helpers prepare
+the environment through [maintainer delivery](maintainer_delivery.md) and
+[assisted installation](offline_install.md). [The support matrix](pilot_support_matrix.md)
+records exact evidence and unknown targets. [Pilot acceptance](pilot_acceptance.md)
+defines later standalone Windows and licensed ArcGIS checks.
 
 ## What the automated verifier establishes
 
@@ -27,44 +33,20 @@ Nation approval, conformance certification or an independent human review.
    proposed activity. Lesson 12 runs independently with a fresh kernel.
 
 The outer verifier records actual OS network evidence separately. On Linux,
-loopback-only namespace evidence is required by the isolated CI job. Windows
-no-index tests do not establish OS-wide isolation. A local report that says
-network.verified=false must not be described as a network-isolated proof.
-
+loopback-only namespace evidence is required by the isolated CI job.                                          
 ## What remains distinct
 
-Independent automated execution is not an independent **person** reviewing the
+Independent automated execution does not have an independent person reviewing the
 science, governance model or usability. The static references were calculated
-separately from the implementation, but an external human review has not been
-performed. Reports explicitly retain independent_human_review=not_performed.
+separately from the implementation. Reports explicitly retain independent_human_review=not_performed.
 
 The bundle requires a separately provisioned base Python interpreter and local
-storage. Native wheel hashes identify a particular build, not every CPU/library
-or operating-system condition. Cross-platform scientific tolerances do not claim
-bit-identical independent builds or universal numerical equivalence. Content
+storage. Native wheel hashes identify a particular build only. Content
 hashes do not authenticate an issuer without a trusted transfer reference.
-
-## Independent operator/reviewer exercise
-
-Give a reviewer who did not implement the change only the verified bundle, approved
-base interpreter and operator guides. Ask them to:
-
-- install with outbound networking disabled by their environment administrator;
-- reproduce the scientific comparison and inspect missing-year diagnostics;
-- explain the local lineage, policy version and recorded decision scopes;
-- observe denial before intake and after revocation;
-- inspect the exact package members and explain offline verification's limits;
-- complete lesson 12's decision exercise and independent memo;
-- identify unclear steps without relying on the implementation author.
-
-Preserve verification-report.json, install.log, platform/interpreter details and
-external isolation evidence. Do not publish personal paths, authority stores,
-private evidence references or actual Nation data without separate review.
 
 ## Human review record (blank template)
 
-Status: pending. Complete outside the automated report; software must not invent a
-reviewer's identity or turn successful execution into a governance approval.
+Status: pending. Complete outside the automated report.
 
 | Field | Reviewer entry |
 |---|---|
@@ -80,6 +62,4 @@ reviewer's identity or turn successful execution into a governance approval.
 | Deviations, unresolved issues and disposition | |
 | Evidence references and permitted disclosure | |
 
-The software implementation can be ready for this exercise while the human
-review gate remains pending. Do not publish a production deployment or a claim
-of Nation authorization solely because CI or this demonstration passes.
+                                                                                        

@@ -56,14 +56,14 @@ def main():
         [
             str(python),
             "-I",
-            str(root / "scripts/reproduce_offline.py"),
+            str(root/"scripts/reproduce_offline.py"),
             "--assets",
-            str(root / "demo"),
+            str(root/"demo"),
             "--workspace",
-            str(args.work / "reproduction"),
+            str(args.work/"reproduction"),
         ],
         text=True,
-        env=clean_environment(args.work / "logs"),
+        env=clean_environment(args.work/"logs"),
         cwd=args.work,
     )
     result = json.loads(output)
@@ -80,9 +80,9 @@ try:
 finally:
     if km.has_kernel: km.shutdown_kernel(now=True)
 print('Lesson 12 executed without saving outputs')"""
-    notebook = root / "demo/Notebooks/12_local_analysis_authorized_export.ipynb"
-    notebook_env = clean_environment(args.work / "logs")
-    notebook_env["IDSOV_LESSON12_OUTPUT"] = str(args.work / "lesson12")
+    notebook = root/"demo/Notebooks/12_local_analysis_authorized_export.ipynb"
+    notebook_env = clean_environment(args.work/"logs")
+    notebook_env["IDSOV_LESSON12_OUTPUT"] = str(args.work/"lesson12")
     subprocess.run(
         [str(python), "-I", "-c", notebook_code, str(notebook)],
         check=True,
@@ -101,7 +101,7 @@ print('Lesson 12 executed without saving outputs')"""
         "reproduction": result,
         "independent_human_review": "not_performed",
     }
-    (args.work / "verification-report.json").write_text(
+    (args.work/"verification-report.json").write_text(
         json.dumps(final, sort_keys=True, indent=2) + "\n", encoding="utf-8"
     )
     print(json.dumps(final, sort_keys=True))

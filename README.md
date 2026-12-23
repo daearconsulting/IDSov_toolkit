@@ -1,260 +1,107 @@
 # Tribal Data Sovereignty Toolkit
 
-**Author:** Lilly Jones, PhD                         
-**Version:** 2.0.0rc1
-**Frameworks:** OCAP® | CARE | FAIR | IEEE 2890-2025                             
+**Author:** Lilly Jones, PhD
+
+**Version:** 2.0.0rc1 (development release candidate)
+
+**Frameworks:** OCAP® | CARE | FAIR | IEEE 2890-2025
+
 **License:** GNU Affero GPL 3.0
 
 > [![DOI](https://zenodo.org/badge/1282454716.svg)](https://doi.org/10.5281/zenodo.21405018)
 
-## Overview
+The toolkit supports Nation-defined governance decisions in Earth data science
+through forms, a teaching series and a governed local-computing demonstration.
+Each Nation determines its own authority, applicable frameworks and procedures.
+                                                                                                                                     
 
-The Tribal Data Sovereignty Toolkit is a generalizable framework for
-supporting Nation-defined data governance decisions in Earth data science
-workflows. It provides Python modules, a teaching notebook series, and
-document templates that work together to make sovereignty a built-in
-feature of data pipelines.
+## Start here
 
-The toolkit was developed in the context of Earth data science work and is
-designed to be modular so it can be adapted for any Tribal Nation.
-
-## Who is this for?
-
-| Audience | Start here |
+| Your task | Start here |
 |---|---|
-| Tribal data managers and natural resource staff | [`Forms/`](Forms/) then [notebook 04](Notebooks/04_collection_design.ipynb) |
-| Researchers working with Tribal data | [Notebooks 00–03](Notebooks/) |
-| Students and educators | [Full notebook series 00–11](Notebooks/) |
-| Hackathon and workshop participants | [Notebook 05 (SEEDS Workflow)](Notebooks/05_seeds_workflow.ipynb) |
+| Program staff: forms or an assisted synthetic demonstration | [Staff guide](docs/operator_start.md), also available as a [local printable page](docs/operator_start.html) |
+| Local helper: prepare the current demonstration | [Assisted installation](docs/offline_install.md) and [readiness commands](docs/operator_readiness.md) |
+| Facilitator: 13 teaching notebooks, 00-12 | [Teaching guide](docs/teaching_guide.md) and [notebooks](Notebooks/) |
+| Maintainer: source setup, builds, tests and CI | [Maintainer delivery](docs/maintainer_delivery.md) |
+| Windows delivery or ArcGIS Pro pilot planning | [Support matrix](docs/pilot_support_matrix.md) and [acceptance criteria](docs/pilot_acceptance.md) |
+| Nation-directed adaptation of documents and configuration | [Adaptation guide](docs/adaptation_guide.md) |
 
-## Repository Structure
+Forms require no Python, ArcGIS or online service. The source/wheel
+exercise requires helper-prepared Python and runs only the known synthetic
+fixture with fictional policies and approvals. A Windows desktop task interface and
+ArcGIS Pro toolbox are **planned, not implemented or field-validated**. Existing
+Esri provision does not assign governance authority or establish offline licensing.
 
-```
-IDSov_toolkit/
-│
-├── toolkit/                    # Python modules
-│   ├── sovereignty.py          # Core with NationConfig, SovereigntyContext
-│   ├── provenance.py           # IEEE 2890-2025 provenance records
-│   ├── governance.py           # Statements, checklists, agreements
-│   └── audit.py                # Sovereignty audit (OCAP® + CARE + FAIR + IEEE 2890)
-│
-├── Notebooks/                  # Teaching series
-│   ├── 00_orientation.ipynb    # Start here
-│   ├── 01_frameworks.ipynb     # OCAP®, CARE, FAIR, IEEE 2890-2025
-│   ├── 02_data_provenance.ipynb
-│   ├── 03_sovereignty_audit.ipynb
-│   ├── 04_collection_design.ipynb
-│   ├── 05_seeds_workflow.ipynb  # Responsible Earth Data Science
-│   ├── 06_adaptation_guide.ipynb
-│   ├── 07_care_in_practice.ipynb
-│   ├── 08_fair_with_controlled_access.ipynb
-│   ├── 09_local_contexts_labels.ipynb
-│   ├── 10_ieee_provenance_review.ipynb
-│   └── 11_ocap_stewardship.ipynb
-│
-├── Forms/                      # Document toolkit (no coding required)
-│   ├── data_sovereignty_statement.md
-│   ├── community_consent_framework.md
-│   ├── ieee_2890_compliance_checklist.xlsx
-│   ├── tribal_data_catalog.xlsx
-│   └── provenance_record.xlsx
-│
-├── config/
-│   └── nation_template.yaml    # Edit this to adapt for any Nation
-│
-├── docs/
-│   ├── quickstart.md
-│   ├── frameworks_reference.md
-│   └── adaptation_guide.md
-│
-└── examples/
-    ├── water_monitoring.md
-    ├── mining_twin.md
-    └── soils_geology.md
-```
+W1 adds a [runtime-inclusive teaching packaging proof](docs/windows_packaging.md)
+for maintainer testing. It is separate from the planned W2 desktop interface;
+clean standard-user offline acceptance remains pending.
 
-## Quick Start
+## What is available
 
-> [!IMPORTANT]
-> Do not commit restricted, confidential, culturally sensitive, or otherwise
-> non-public Tribal data to Git, example outputs, or public notebooks. Follow
-> the relevant Nation's governance rules and approved storage requirements.
+- Blank [forms](Forms/) for project questions, framework applicability, collection,
+  evidence, agreements and handoff, with optional catalog/provenance spreadsheets.
+- Thirteen independent teaching notebooks. Lessons 00-06 cover the core workflow,
+  07-11 are applied framework labs, and 12 demonstrates local execution/export.
+- Local drought analysis, lineage, recorded execution/release decisions, exact
+  simulated export, tamper rejection, expiry and revocation checks. The source
+  technical walkthrough is in [local demonstration](docs/local_demo.md);
+  [steward review](docs/steward_review.md) and [export](docs/authorized_export.md)
+  describe its authority boundaries.
+- Platform-specific hash-locked wheel bundles for assisted Windows/Linux
+  installation require a separate CPython 3.12.12 base interpreter; they
+  are not standalone applications. Bundles contain lesson 12.
+  New builds include the staff guide and blank forms; older bundles are unchanged.
 
-### For non-coders: use the templates directly
+Do not place restricted, confidential, culturally sensitive or other non-public
+Tribal data in Git, public notebooks or example outputs without Tribal approval. 
+Use Nation-approved storage and transfer. Ignored files and access classifications do not enforce
+storage permissions.                                                                                 
 
-1. Open `Forms/data_sovereignty_statement.md` and fill in the
-   bracketed fields
-2. Open `Forms/ieee_2890_compliance_checklist.xlsx` (legacy filename; self-assessment) to review your
-   dataset
-3. Open `Forms/tribal_data_catalog.xlsx` to catalog your data assets
+## Where things live
 
-No installation required.
+| Location | Purpose |
+|---|---|
+| `Forms/` | Blank draft documents and optional spreadsheets |
+| `docs/operator_start.md` / `.html` | Staff tasks, expected outcomes, evidence and help |
+| `docs/maintainer_delivery.md` | Technical preparation and maintenance |
+| `docs/pilot_support_matrix.md`, `docs/pilot_acceptance.md` | Exact evidence, unknowns and future pilot gates |
+| `Notebooks/00_orientation.ipynb` through lesson 12 | Source teaching series |
+| `toolkit/` | Analysis, governance, lifecycle, CLI and teaching modules |
+| `config/` | Explicit fictional examples and a separate blank working template |
+| `examples/`, `locks/`, `scripts/` | Synthetic assets, reviewed dependencies and maintainer tools |
 
-### For Python users
+For contracts and implementation boundaries see [architecture](docs/architecture.md)
+and [schemas](docs/schemas.md). For independent scientific comparison and the
+blank human review record see [reproducibility](docs/reproducibility.md).
+[Historical evidence](docs/reproduction_status.md) applies to its recorded build.
 
-```bash
-# Clone the repo
-git clone https://github.com/daearconsulting/IDSov_toolkit.git
-cd IDSov_toolkit
+## Governance frameworks and teaching safeguards
 
-# Create and activate the environment
-conda env create -f environment.yml
-conda activate tribal-data-sovereignty
+A Nation selects applicable frameworks and may use its own policies. OCAP® was
+developed for First Nations in Canada and must not be presumed applicable to
+every Nation. See OCAP® guidelines for more information. 
+ CARE addresses collective benefit, authority, responsibility and
+ethics; FAIR includes controlled access. IEEE-informed review contains prompts and the
+local provenance schema.
+See [framework references](docs/frameworks_reference.md).
 
-# Install the toolkit as a package (optional but recommended)
-pip install -e .
+Teaching records remain drafts or explicitly fictional for this public-facing toolkit. 
+Analysis permission and release permission are separate. PUBLIC classification never substitutes for
+Tribal approval. Unsupported conditions require review rather than automatic permission.
 
-# For a working project, copy and complete the blank config
-cp config/nation_template.yaml config/nation.yaml
-# Resolve placeholders and document Nation-selected policies before validation
+Working configuration adaptation follows the Nation's own process. The blank
+`config/nation_template.yaml` intentionally fails validation until completed;
+configuration validation is not substantive approval and does not enable real
+inputs in the governed demonstration. See [adaptation](docs/adaptation_guide.md)
+for loader precedence and separation of teaching and working outputs.
 
-# Validate
-python -m toolkit.governance --config config/nation.yaml --validate
-```
+## Citation and license
 
-### In a notebook
+Jones, L. (2026). Tribal Data Sovereignty Toolkit. Daear Consulting, LLC.
+https://github.com/daearconsulting/IDSov_toolkit
 
-```python
-from toolkit.sovereignty import SovereigntyContext
-
-ctx = SovereigntyContext.from_config("config/nation.yaml")
-ctx.print_acknowledgment()
-
-# Attach provenance to any GeoDataFrame
-gdf = ctx.attach_provenance(gdf, source_key="usgs_nwis_streamflow", classification="PUBLIC")
-
-# Generate citations
-print(ctx.generate_citations(["usgs_nwis_streamflow", "usda_ssurgo"]))
-```
-
-## Adapting for a New Nation
-
-The toolkit ships with a clearly fictional Example River Nation teaching configuration and a separate blank working template. To adapt for another Nation:
-
-1. Copy `config/nation_template.yaml` to `config/nation.yaml`
-2. Resolve placeholders and document Nation-selected policies (configuration entry time excludes governance review)
-3. Run `python -m toolkit.governance --config config/nation.yaml --validate`
-4. Notebooks load your config through the shared loader; regenerate and review outputs and complete standalone forms separately
-
-See the [adaptation guide notebook](Notebooks/06_adaptation_guide.ipynb) for a
-complete walkthrough, or begin with the [quickstart](docs/quickstart.md).
-
-## Testing
-
-Install the development dependencies and run the unit tests:
-
-```bash
-pip install -e ".[dev]"
-pytest
-```
-
-To execute the notebooks covered by continuous integration:
-
-```bash
-pytest --nbmake Notebooks/00_orientation.ipynb Notebooks/01_frameworks.ipynb \
-  Notebooks/02_data_provenance.ipynb Notebooks/03_sovereignty_audit.ipynb \
-  Notebooks/04_collection_design.ipynb Notebooks/05_seeds_workflow.ipynb \
-  Notebooks/06_adaptation_guide.ipynb \
-  Notebooks/07_care_in_practice.ipynb Notebooks/08_fair_with_controlled_access.ipynb \
-  Notebooks/09_local_contexts_labels.ipynb Notebooks/10_ieee_provenance_review.ipynb \
-  Notebooks/11_ocap_stewardship.ipynb
-```
-
-**For Nation-specific consulting assistance** such as integrating existing Tribal
-data codes, Local Contexts TK Labels, or Tribal data governance policies,
-contact Daear Consulting, LLC.
-
-## The Governance Framework Stack
-
-This toolkit supports complementary frameworks. A Nation determines which are
-applicable and may replace or extend them with its own policies. In particular,
-OCAP® was developed for First Nations in Canada and must not be assumed to apply
-outside that context.
-
-| Framework | Governs | Reference |
-|---|---|---|
-| **OCAP®** | Ownership, Control, Access, Possession | https://fnigc.ca/ocap-training/ |
-| **CARE** | Collective Benefit, Authority, Responsibility, Ethics | https://www.gida-global.org/care |
-| **FAIR** | Findable, Accessible, Interoperable, Reusable | https://www.go-fair.org/fair-principles/ |
-| **IEEE 2890-2025** | Provenance of Indigenous Peoples' Data | https://standards.ieee.org/ieee/2890/10318/ |
-
-FAIR addresses technical data management, including restricted access. CARE and, where applicable, OCAP® address governance concerns that FAIR alone does not cover. The toolkit provides its own provenance schema; IEEE conformance has not been established.
-
-## Connected Repositories
-
-This toolkit is the canonical source for sovereignty infrastructure
-used across Daear Consulting's Earth data science repos.
-
-## Citation
-
-If you use this toolkit in your work, please cite:
-
-> Jones, L. (2026). Tribal Data Sovereignty Toolkit. Daear Consulting, LLC.
-> https://github.com/daearconsulting/IDSov_toolkit
-
-Machine-readable citation metadata is available in [`citation.cff`](citation.cff).
-
-And acknowledge the Tribal Nations whose data and lands informed its
-development:
-
-> We are grateful for the opportunity to support Tribal data
-> sovereignty in Earth data science.
-
-## License
-
-See the [GNU Affero General Public License v3.0](LICENSE).
-
-The governance frameworks referenced by this toolkit (OCAP®, CARE, FAIR,
-IEEE 2890-2025) are governed by their respective organizations. This
-toolkit provides review prompts informed by them and does not claim certification.
-
-## Revised teaching workflow
-
-Each lesson produces a draft artifact and includes objectives, a decision exercise,
-an independent task, and a completion checklist. See [the teaching guide](docs/teaching_guide.md).
-The shared case is fictional, and lesson 05 uses synthetic observations offline by
-default. No approval, engagement, or return of findings is implied by execution.
-
-The audit withholds overall scores for incomplete assessments, records evidence
-per question, honors framework selection, and separates research/sharing approvals
-from indicative scores. It never certifies compliance or grants release permission.
-
-Access classification, approved storage, version control, and publication status
-are separate fields. Migrate the old GITIGNORED tier using the
-[adaptation guide](docs/adaptation_guide.md). A treaty is optional where inapplicable.
-
-Load order: explicit path, IDSOV_CONFIG, config/nation.yaml, fictional teaching example.
-The blank template intentionally fails validation until completed. Configuration
-entry time is separate from governance review and authorization.
-
-The existing whitepaper is a separately maintained document and may describe an
-earlier release. Current behavior is documented in these guides and tested code.
-
-## Applied framework labs
-
-Lessons 07-11 extend the core series with CARE action and reuse decisions, FAIR metadata and controlled access, Local Contexts consultation and integration, IEEE-informed provenance review, and OCAP® custody and revocation scenarios. Each runs independently and writes draft CSV/JSON artifacts under `outputs/teaching/<lesson>/`. These labs explicitly load the fictional configuration, even when a working `nation.yaml` exists. See the teaching guide for facilitation and assessment.
-
-## Next-generation local workflow (M0–M4)
-
-The additive [lifecycle contracts](docs/schemas.md) define workflows, fictional
-policy profiles, finalized runs, governed artifacts, authorization records, release
-requests and export manifests. See the [architecture](docs/architecture.md) for
-trust boundaries and teaching safeguards. The [M1 local drought walkthrough](docs/local_demo.md)
-adds a simulation-only runner, explicit execution scopes, provenance and reference
-tests. [M2 steward review](docs/steward_review.md) adds local authority registries,
-policy evaluation, recorded decisions, expiry, revocation and governed release
-requests. [M3 authorized export](docs/authorized_export.md) adds exact approved CSV
-and metadata packaging, offline verification, and serialized expiry/revocation
-rechecks. The runner remains synthetic-only.
-Neither a valid record nor a fictional policy grants permission to release data.
-
-## Offline delivery and reproduction (M4)
-
-Version 2.0.0rc1 is a development release candidate. [Offline installation](docs/offline_install.md)
-uses reviewed, hashed Windows/Linux CPython 3.12.12 wheel locks, a clean venv and
-local-only installation. [Independent reproduction](docs/reproducibility.md) checks
-scientific references, repeated outputs, governed export and lesson 12 outside
-the source checkout. CI includes a Linux network-isolated installation/run and
-a Windows clean no-index run. Reports distinguish OS isolation from --no-index and
-retain independent human review as pending. No new public release or governance
-approval is asserted by this implementation.
+Machine-readable metadata is in [citation.cff](citation.cff). See the
+[GNU Affero General Public License v3.0](LICENSE). Referenced frameworks remain
+governed by their respective organizations. Software maintenance, optional consulting 
+help and governance authority are separate responsibilities; see [Daear Consulting, LLC](https://daearconsulting.github.io)
+for information on these services. 

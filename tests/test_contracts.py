@@ -104,7 +104,7 @@ def records():
             simulation=True,
         ),
         Policy: yaml.safe_load(
-            (ROOT / "config/policies/teaching_river.yaml").read_text()
+            (ROOT/"config/policies/teaching_river.yaml").read_text()
         ),
     }
 
@@ -189,12 +189,12 @@ def test_simulation_flags_are_strict_and_synthetic_is_simulation(records):
 
 def test_profiles_bind_explicit_config_and_have_different_review_requirements():
     river = Policy.load(
-        ROOT / "config/policies/teaching_river.yaml",
+        ROOT/"config/policies/teaching_river.yaml",
         config_path=ROOT / "config/teaching_example.yaml",
     )
     mountain = Policy.load(
-        ROOT / "config/policies/teaching_mountain.yaml",
-        config_path=ROOT / "config/teaching_second_nation.yaml",
+        ROOT/"config/policies/teaching_mountain.yaml",
+        config_path=ROOT/"config/teaching_second_nation.yaml",
     )
     assert river.simulation and mountain.simulation
     assert river.release_review == "required"
@@ -206,19 +206,19 @@ def test_profiles_bind_explicit_config_and_have_different_review_requirements():
     ]:
         with pytest.raises(ValueError, match="Operational"):
             Policy.load(
-                ROOT / f"config/policies/teaching_{name}.yaml",
-                config_path=ROOT / "config" / config,
+                ROOT/f"config/policies/teaching_{name}.yaml",
+                config_path=ROOT/"config"/config,
                 operational=True,
             )
 
 
 def test_no_fallback_and_altered_binding(tmp_path, monkeypatch):
-    path = ROOT / "config/policies/teaching_river.yaml"
-    monkeypatch.setenv("IDSOV_CONFIG", str(ROOT / "config/teaching_example.yaml"))
+    path = ROOT/"config/policies/teaching_river.yaml"
+    monkeypatch.setenv("IDSOV_CONFIG", str(ROOT/"config/teaching_example.yaml"))
     with pytest.raises(FileNotFoundError):
-        Policy.load(path, config_path=tmp_path / "absent.yaml")
+        Policy.load(path, config_path=tmp_path/"absent.yaml")
     altered = tmp_path / "altered.yaml"
-    altered.write_bytes((ROOT / "config/teaching_example.yaml").read_bytes() + b"\n")
+    altered.write_bytes((ROOT/"config/teaching_example.yaml").read_bytes() + b"\n")
     with pytest.raises(ValueError, match="digest mismatch"):
         Policy.load(path, config_path=altered)
     with pytest.raises(TypeError):
@@ -226,17 +226,17 @@ def test_no_fallback_and_altered_binding(tmp_path, monkeypatch):
 
 
 def test_teaching_cannot_be_relabelled_operational(tmp_path):
-    data = yaml.safe_load((ROOT / "config/policies/teaching_river.yaml").read_text())
+    data = yaml.safe_load((ROOT/"config/policies/teaching_river.yaml").read_text())
     data["simulation"] = False
-    path = tmp_path / "policy.yaml"
+    path = tmp_path/"policy.yaml"
     path.write_text(yaml.safe_dump(data))
     with pytest.raises(ValueError, match="Teaching"):
-        Policy.load(path, config_path=ROOT / "config/teaching_example.yaml")
+        Policy.load(path, config_path=ROOT/"config/teaching_example.yaml")
     data["simulation"] = True
     data["classifications"] = ["UNKNOWN"]
     path.write_text(yaml.safe_dump(data))
     with pytest.raises(ValueError, match="classification"):
-        Policy.load(path, config_path=ROOT / "config/teaching_example.yaml")
+        Policy.load(path, config_path=ROOT/"config/teaching_example.yaml")
 
 
 def test_digests_canonicalization_and_mutation_revalidation(records, tmp_path):
@@ -259,7 +259,7 @@ def test_digests_canonicalization_and_mutation_revalidation(records, tmp_path):
     request.artifact_digests["annual"] = "invalid"
     with pytest.raises(ValueError):
         request.to_json()
-    path = tmp_path / "input"
+    path = tmp_path/"input"
     path.write_bytes(b"abc")
     import hashlib
 
@@ -281,11 +281,11 @@ def test_existing_teaching_publication_guard():
 
 
 def test_duplicate_yaml_fields_rejected(tmp_path):
-    source = ROOT / "config/policies/teaching_river.yaml"
-    path = tmp_path / "duplicate.yaml"
+    source = ROOT/"config/policies/teaching_river.yaml"
+    path = tmp_path/"duplicate.yaml"
     path.write_text(source.read_text() + "\nsimulation: false\n")
     with pytest.raises(ValueError, match="Duplicate"):
-        Policy.load(path, config_path=ROOT / "config/teaching_example.yaml")
+        Policy.load(path, config_path=ROOT/"config/teaching_example.yaml")
 
 
 def test_direct_construction_requires_typed_nested_records(records):
@@ -307,13 +307,13 @@ def test_failed_run_and_invalid_timestamps(records):
 
 def test_operational_profile_mode_does_not_assert_authority(tmp_path):
     # A nonteaching config can be structurally accepted, but this grants no action.
-    config = yaml.safe_load((ROOT / "config/teaching_example.yaml").read_text())
+    config = yaml.safe_load((ROOT/"config/teaching_example.yaml").read_text())
     config["teaching"] = False
-    config_path = tmp_path / "nation.yaml"
+    config_path = tmp_path/"nation.yaml"
     config_path.write_text(yaml.safe_dump(config))
-    policy = yaml.safe_load((ROOT / "config/policies/teaching_river.yaml").read_text())
+    policy = yaml.safe_load((ROOT/"config/policies/teaching_river.yaml").read_text())
     policy.update(simulation=False, nation_config_digest=file_digest(config_path))
-    policy_path = tmp_path / "policy.yaml"
+    policy_path = tmp_path/"policy.yaml"
     policy_path.write_text(yaml.safe_dump(policy))
     assert not Policy.load(
         policy_path, config_path=config_path, operational=True

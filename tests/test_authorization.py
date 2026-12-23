@@ -25,13 +25,13 @@ ROOT = Path(__file__).resolve().parents[1]
 @pytest.fixture
 def registry(tmp_path):
     policy = Policy.load(
-        ROOT / "config/policies/teaching_river.yaml",
-        config_path=ROOT / "config/teaching_example.yaml",
+        ROOT/"config/policies/teaching_river.yaml",
+        config_path=ROOT/"config/teaching_example.yaml",
     )
     definition = AuthorityRegistry.from_dict(
-        read_json(ROOT / "config/registries/teaching_river.json")
+        read_json(ROOT/"config/registries/teaching_river.json")
     )
-    directory = tmp_path / "authority"
+    directory = tmp_path/"authority"
     initialize_store(directory, definition)
     context = dict(
         action="release",
@@ -264,7 +264,7 @@ def test_operational_intake_requires_current_os_principal(registry, monkeypatch)
         policy_digest=policy.content_digest,
     )
     definition["grants"][0]["principal"] = "uid:steward-test"
-    (directory / "registry.json").write_text(json.dumps(definition))
+    (directory/"registry.json").write_text(json.dumps(definition))
     context = dict(context, simulation=False, policy_digest=policy.content_digest)
     auth = decision(simulation=False, registry_reference="local:principal-test")
     # Isolate the identity mapping from the independently tested OS ACL adapter.
@@ -304,13 +304,13 @@ def test_unresolved_policy_cannot_be_approved_and_free_text_is_not_executed(regi
     policy = Policy.from_dict(data)
     definition = read_json(directory / "registry.json")
     definition["policy_digest"] = policy.content_digest
-    (directory / "registry.json").write_text(json.dumps(definition))
+    (directory/"registry.json").write_text(json.dumps(definition))
     context = dict(context, policy_digest=policy.content_digest)
     with pytest.raises(ValueError, match="GOVERNANCE_UNRESOLVED"):
         record_decision(directory, policy, context, decision(), simulate=True)
     # An allow-scoped policy still cannot silently interpret an arbitrary condition.
     definition["policy_digest"] = old.content_digest
-    (directory / "registry.json").write_text(json.dumps(definition))
+    (directory/"registry.json").write_text(json.dumps(definition))
     context = dict(
         context, policy_digest=old.content_digest, conditions=["needs another review"]
     )

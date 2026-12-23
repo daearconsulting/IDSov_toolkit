@@ -3,7 +3,7 @@ name: CI
 on:
   pull_request:
   push:
-    branches: [main, "codex/m4-linux-validation"]
+    branches: [main, "codex/m4-linux-validation", "codex/m5-operator-readiness"]
 
 jobs:
   test:

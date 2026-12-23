@@ -44,7 +44,7 @@ def main():
         True,
     )
     _write(args.output, authorization.to_dict())
-    print("SIMULATED execution record only; no research or release permission granted.")
+    print("SIMULATED execution record only.")
 
 
 if __name__ == "__main__":

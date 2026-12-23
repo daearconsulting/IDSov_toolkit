@@ -1,6 +1,6 @@
 # Lifecycle architecture (M0–M3)
 
-M0 defines validated records for local analysis → governed outputs → authorized
+M0 defines validated records for local analysis, governed outputs to authorized
 export. M1 adds a simulation-only runner for the bundled synthetic drought fixture;
 see [the local walkthrough](local_demo.md). M2 adds scoped local registries, immutable decision intake, policy outcomes and
 expiry/revocation checks; see [steward review](steward_review.md). M3 adds [authorized packaging and verification](authorized_export.md). A valid record never
@@ -64,8 +64,9 @@ separate minimal contract. Paths, identities, evidence references and source
 relationships must not be copied automatically into public metadata. A future
 release review covers the metadata as well as analytical results.
 
-The new module is additive. It does not import lifecycle permission semantics into
-audit.py, change legacy provenance serialization or convert old approval fields.
-Existing teaching loaders keep their existing behavior; only Policy.load requires
-explicit paths. M1 connects the records to fictional local execution. M2 adds
-local authority checks and governed release reviews. M3 adds export controls; M4 will add independent offline delivery.
+This new module is additive. Existing teaching loaders keep their existing behavior; 
+only Policy.load requires explicit paths. M1 connects the records to fictional local 
+execution. M2 adds local authority checks and governed release reviews. M3 adds export controls;
+M4 provides [assisted offline delivery](offline_install.md) and automated
+reproduction. [Pilot acceptance](pilot_acceptance.md) defines future Windows and
+ArcGIS checks.

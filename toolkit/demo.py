@@ -43,12 +43,17 @@ def _claim(scope_digest, policy, action, *, decision="approved", supersedes=None
     )
 
 
-def run_demo(assets_root: str | Path, workspace: str | Path) -> dict:
+def run_demo(assets_root: str | Path, workspace: str | Path, *, progress=None) -> dict:
     """Use explicit fictional assets, never IDSOV_CONFIG or a working nation.yaml.
 
     This is an orchestration exercise, not an independent review or real approval.
     Every invocation needs a new, empty workspace path.
     """
+
+    def step(code, message):
+        if progress is not None:
+            progress(code, message)
+
     assets = Path(assets_root).resolve(strict=True)
     workspace = Path(workspace).absolute()
     workspace.mkdir(parents=False, exist_ok=False)
@@ -62,6 +67,7 @@ def run_demo(assets_root: str | Path, workspace: str | Path) -> dict:
             read_json(assets / "config/registries/teaching_river.json")
         ),
     )
+    step("FICTIONAL_AUTHORITY", "Created a local fictional authority store.")
     lock = workspace / "runtime-lock.json"
     write_new(lock, runtime_lock())
     settings = dict(
@@ -84,6 +90,7 @@ def run_demo(assets_root: str | Path, workspace: str | Path) -> dict:
         for _ in range(2)
     ]
     directory = directories[0]
+    step("LOCAL_ANALYSIS", "Completed two synthetic runs; artifacts remain pending.")
     lineage = run_lineage(Run.from_dict(read_json(directory / "run.json")))
     write_new(workspace / "lineage.json", lineage)
     review_path = workspace / "release-request.json"
@@ -125,6 +132,7 @@ def run_demo(assets_root: str | Path, workspace: str | Path) -> dict:
         denied = True
     if not denied or (workspace / "unrecorded.zip").exists():
         raise AssertionError("Unrecorded export was not blocked")
+    step("EXPORT_BLOCKED", "Export without a recorded release decision was blocked.")
     record_decision(registry, policy, release_scope, release, simulate=True)
     package = workspace / "approved.zip"
     export_result = export_package(**export_settings, destination=package)
@@ -133,6 +141,10 @@ def run_demo(assets_root: str | Path, workspace: str | Path) -> dict:
         expected_review=review,
         expected_sha256=export_result["sha256"],
         simulate=True,
+    )
+    step(
+        "SIMULATED_EXPORT",
+        "Recorded fictional approval and verified simulated package.",
     )
     tampered = workspace / "tampered.zip"
     tampered.write_bytes(package.read_bytes() + b"altered after packaging")
@@ -143,6 +155,7 @@ def run_demo(assets_root: str | Path, workspace: str | Path) -> dict:
         tamper_denied = True
     if not tamper_denied:
         raise AssertionError("Tampered package accepted")
+    step("TAMPER_REJECTED", "Altered package was rejected.")
     revocation = _claim(
         review.content_digest,
         policy,
@@ -163,6 +176,7 @@ def run_demo(assets_root: str | Path, workspace: str | Path) -> dict:
         revoked = True
     if not revoked or effective.allowed or (workspace / "revoked.zip").exists():
         raise AssertionError("Revoked export was not blocked")
+    step("REVOCATION_ENFORCED", "Revocation blocked subsequent export.")
     mountain = Policy.load(
         assets / "config/policies/teaching_mountain.yaml",
         config_path=assets / "config/teaching_second_nation.yaml",
@@ -197,4 +211,5 @@ def run_demo(assets_root: str | Path, workspace: str | Path) -> dict:
         "independent_human_review": "not_performed",
     }
     write_new(workspace / "demo-report.json", report)
+    step("COMPLETE", "Exercise complete. Independent human review remains pending.")
     return report

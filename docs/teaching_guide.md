@@ -1,7 +1,13 @@
 # Teaching guide
 
-Use the fictional Example River Nation case through the seven core lessons, five applied labs, and the local execution/export lesson. Its
-observations, roles, and project claims do not describe an actual Nation.
+The source series has **13 notebooks, 00-12**: seven core lessons, five applied
+labs, and the local execution/export lesson. Use the fictional Example River Nation
+case. Its observations, roles, and project claims do not describe an actual Nation.
+
+Staff and non-coding participants start with [the operator guide](operator_start.md). 
+Facilitators arrange runtime preparation with a helper using [maintainer delivery](maintainer_delivery.md).
+No developer test tools are required to take part in a lesson. The existing
+offline wheel bundle contains lesson 12 only, not the full notebook series.
 
 | Lesson | Deliverable | Discussion check |
 |---|---|---|
@@ -33,8 +39,7 @@ record; and assign unresolved work. Code execution alone is not completion.
 
 For lesson 03, create a fictional evidence packet with a proposed benefit plan,
 a draft storage policy, and an unsigned sharing request. These support partial
-or no responses, not claims of actual authorization. An instructor may add a
-clearly fictional signed approval to discuss scope and revocation.
+or no responses. An instructor may add a clearly fictional signed approval to discuss scope and revocation.
 
 Expected discussion points: restricted FAIR access is possible; derived products
 need new review; an incomplete assessment has no overall score; a complete score
@@ -50,12 +55,11 @@ dependencies. Run each notebook independently with a fresh kernel. Set
 
 ## Facilitating the applied labs
 
-Allow 60–90 minutes per lab, including discussion and independent work. Run in
-any order after orientation; lessons 01–04 provide useful grounding. All five
+Allow 60-90 minutes per lab, including discussion and independent work. Run in
+any order after orientation; lessons 01-04 provide useful grounding. All five
 explicitly select `config/teaching_example.yaml` and run offline with standard
-Python and existing toolkit dependencies. Outputs are draft teaching artifacts,
-not decisions about the working Nation. Do not substitute real sensitive records
-into the exercises. The labs do not change framework applicability settings.
+Python and existing toolkit dependencies. Outputs are draft teaching artifacts. 
+Do not substitute real sensitive records into the exercises. The labs do not change framework applicability settings.
 
 Ask learners to edit inputs and rerun the affected cells, inspect the saved files,
 and explain why a failed case failed. Retain their decision memo alongside the
@@ -79,16 +83,15 @@ Expected evidence of learning:
   verified deletion.
 
 Assess reasoning and evidence quality rather than counting populated fields.
-The functions model local teaching rules and do not implement permissions,
-certify a framework, or establish an actual governance relationship.
 
 ## Lesson 12 and offline handoff
 
 Lesson 12 runs independently, explicitly loading fictional assets even if
 IDSOV_CONFIG or a working nation.yaml is present. It demonstrates unrecorded
 denial, scoped intake, exact export, tamper rejection and revocation. Its claims
-and packages are simulated; publication status remains pending. Assess the
-decision exercise, independent memo and completion checklist, not just successful
-execution. The offline bundle includes this lesson and fresh-kernel verification.
-See offline_install.md and reproducibility.md for operator and independent-review
-procedures; an automated report is not an independent human sign-off.
+and packages are simulated. Assess the decision exercise, independent memo and 
+completion checklist. The offline bundle includes this lesson and fresh-kernel verification.
+Use [assisted installation](offline_install.md) for helper preparation and
+[reproducibility](reproducibility.md) for independent scientific/human review.
+[The support matrix](pilot_support_matrix.md) and [pilot acceptance](pilot_acceptance.md)
+keep future Windows and ArcGIS field checks distinct.                                 

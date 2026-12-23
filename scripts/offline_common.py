@@ -1,6 +1,6 @@
-"""Standard-library validation shared by offline build and installation scripts."""
-
 from __future__ import annotations
+
+"""Standard-library validation shared by offline build and installation scripts."""
 
 import hashlib
 import json

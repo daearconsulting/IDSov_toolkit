@@ -61,6 +61,10 @@ def runtime_lock() -> dict:
 
 
 def code_identity() -> dict:
+    if getattr(sys, "frozen", False):
+        from toolkit.windows_runtime import frozen_identity
+
+        return frozen_identity()
     directory = Path(__file__).resolve().parent
     sources = {
         p.relative_to(directory).as_posix(): digest(p.read_text("utf-8-sig"))

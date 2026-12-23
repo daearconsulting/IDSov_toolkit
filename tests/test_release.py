@@ -30,14 +30,14 @@ def make_review(completed, settings, tmp_path, **changes):
         conditions=[],
         registry_path=settings["registry_path"],
         simulate=True,
-        output=tmp_path / "request.json",
+        output=tmp_path/"request.json",
     )
     return request_release(directory, policy, **dict(values, **changes))
 
 
 def test_release_review_and_recorded_approval(completed, settings, tmp_path):
     review = make_review(completed, settings, tmp_path)
-    assert ReleaseReview.from_dict(_json(tmp_path / "request.json")) == review
+    assert ReleaseReview.from_dict(_json(tmp_path/"request.json")) == review
     context = release_context(
         review,
         completed[0],
@@ -46,7 +46,7 @@ def test_release_review_and_recorded_approval(completed, settings, tmp_path):
         simulate=True,
     )
     # Derive a distinct release claim from the classroom execution identity.
-    data = _json(completed[0] / "authorization.json")
+    data = _json(completed[0] /"authorization.json")
     data.update(
         authorization_id="release-1",
         action="release",
@@ -83,12 +83,12 @@ def test_changed_local_bytes_or_governance_block_review(
         path = directory / f"results/{target}.csv"
         path.write_bytes(path.read_bytes() + b"\n")
     elif target == "input":
-        path = directory / "inputs/observations.csv"
+        path = directory/"inputs/observations.csv"
         path.write_bytes(path.read_bytes() + b"\n")
     elif target == "run":
-        data = _json(directory / "run.json")
+        data = _json(directory/"run.json")
         data["artifacts"][0]["parents"] = []
-        (directory / "run.json").write_text(json.dumps(data))
+        (directory/"run.json").write_text(json.dumps(data))
     else:
         data = policy.to_dict()
         data["version"] = "2"

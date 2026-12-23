@@ -1,25 +1,31 @@
-# Local drought analysis (M1–M2)
+# Synthetic drought workflow: technical walkthrough
 
 M1 implements a reviewed built-in drought workflow and a simulation-only runner.
 It accepts the exact bundled synthetic fixture and a fictional teaching policy.
-It does not accept operational analysis or export results. M2 adds the local
+It does not accept operational inputs. M2 adds the local
 authority registry and recorded expiry/revocation checks. See
 [steward review](steward_review.md) for release requests; [M3](authorized_export.md) implements authorized export packaging.
 
+Audience: technical helpers and maintainers inspecting individual lifecycle steps.
+Staff start with [the operator guide](operator_start.md). For the existing complete
+guided exercise, helpers use [readiness](operator_readiness.md); this longer path
+is optional.                                                                         
+
 ## Install and choose an environment
 
-Install the toolkit normally (`pip install -e .` from the repository) to expose
-`idsov`. Without installing the entry point, use `python -m toolkit.cli` from the
-repository root as in the walkthrough below. Existing environment instructions
-still apply. The package's declared dependency ranges are unchanged.
+Prepare the environment using [maintainer delivery](maintainer_delivery.md) or
+[assisted offline installation](offline_install.md). An installed package exposes
+`idsov`; from the source checkout `python -m toolkit.cli` is also available.
+This source walkthrough uses example helper modules that are not included in
+offline bundles; bundle users should use the guided exercise instead.
 
 examples/workflows/runtime-lock.json records the tested Python 3.12.12 workflow
 runtime (including pandas 2.3.3 and NumPy 2.3.3). The runner checks exact Python and
 workflow dependency versions before executing. This JSON is a version lock for
 comparison, not an installable, hash-verified or platform-complete environment
-bundle. M4 will provide offline installation bundles and platform locks. Versions
-of optional absent packages are recorded as null. Other toolkit capabilities may
-require dependencies beyond this narrow workflow closure.
+bundle. The current [offline delivery](offline_install.md) provides hash-locked
+platform wheel bundles separately. The runtime record can contain null versions.
+Other toolkit capabilities may require dependencies beyond this narrow workflow closure.
 
 If using another environment, capture and review its lock explicitly with
 `python -m toolkit.cli environment-lock --output outputs/runtime-lock.json` and use
@@ -82,7 +88,8 @@ Every run gets a new directory. Registry initialization is a one-time setup and
 refuses an existing store. For a new exercise in the same store, supply
 --supersedes <current_execution_authorization_id> to the fictional execution helper
 when the execution scope is unchanged. Superseding the old execution record also
-makes its previous runs ineligible for release in this conservative reference model. The scope and decision commands refuse to overwrite
+makes its previous runs ineligible for release in this conservative reference model. 
+The scope and decision commands refuse to overwrite
 an existing file; use new filenames for a new exercise. Changing bound code, input,
 policy, parameters or lock requires a fresh execution scope and simulated decision.
 Omitting --simulate always blocks M1 execution, including for a nonteaching policy.
@@ -104,7 +111,8 @@ Each run contains:
 
 All artifact records are pending, even with PUBLIC classification. The runner
 checks issuer/role/action against the fictional profile, exact scope, decision,
-issuance/expiry and explicit simulation registry reference. It also requires the exact decision to be recorded in the local immutable store;
+issuance/expiry and explicit simulation registry reference. It also requires the 
+exact decision to be recorded in the local immutable store;
 current grant scope, expiry, deactivation and supersession are checked. These
 fictional checks do not authenticate an actual Nation steward.
 
@@ -113,7 +121,7 @@ execution. It also rechecks configuration, policy, workflow, code and lock/runti
 identity before declaring completion. Unexpected outputs or failed checks produce
 a failed run with no releasable artifact inventory. Candidate files may remain
 locally for diagnosis; failed runs must never become release candidates. Hard
-process termination can leave an incomplete directory without run.json; it is
+process termination can leave an incomplete directory without run.json; that is
 not a completed run. Reruns never overwrite prior runs.
 
 Run directories request owner-only permissions on POSIX. Windows ACLs and the
@@ -125,8 +133,8 @@ automatically into an export package or commit them to Git.
 
 The workflow uses equal-weight monthly division means only when every selected
 division is present, excludes incomplete calendar years, and uses fixed thresholds
-of <= -2 and <= -4. Overrides require a new reviewed workflow version, not arbitrary
-parameters. The canonical division list is ascending, distinct positive integers.
+of <= -2 and <= -4. Overrides require a new reviewed workflow version. 
+The canonical division list is ascending, distinct positive integers.
 The parser requires date,division,pdsi columns and first-of-month dates.
 
 For the bundled fixture, 1992 and 2024 are excluded and 43 complete annual rows
@@ -136,8 +144,10 @@ identical CSV bytes. Run IDs, timestamps, local paths and Git dirty state can va
 See examples/expected/drought_summary/README.md for the independent references and
 cross-platform tolerances; no external independent reviewer is implied.
 
-Run `pytest` and `ruff check toolkit tests`. Tests block Python HTTP/socket entry
+Maintainers use the checks in [maintainer delivery](maintainer_delivery.md).
+Tests block Python HTTP/socket entry
 points to catch accidental requests, exercise scientific references and prove
-missing/mismatched authorization creates no run directory. M1 does not provide
-OS-level network isolation; that demonstration belongs to M4. The runner never
+missing/mismatched authorization creates no run directory. The runner itself does
+not establish OS-level network isolation; the offline verifier reports externally
+established network evidence separately. The runner never
 calls the live NOAA loader or imports arbitrary workflow-supplied code.

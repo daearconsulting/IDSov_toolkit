@@ -18,12 +18,12 @@ def test_two_fictional_profiles_and_fail_closed_conditions():
         simulation=True,
     )
     river = Policy.load(
-        ROOT / "config/policies/teaching_river.yaml",
-        config_path=ROOT / "config/teaching_example.yaml",
+        ROOT/"config/policies/teaching_river.yaml",
+        config_path=ROOT/"config/teaching_example.yaml",
     )
     mountain = Policy.load(
-        ROOT / "config/policies/teaching_mountain.yaml",
-        config_path=ROOT / "config/teaching_second_nation.yaml",
+        ROOT/"config/policies/teaching_mountain.yaml",
+        config_path=ROOT/"config/teaching_second_nation.yaml",
     )
     assert evaluate_policy(
         river, **values

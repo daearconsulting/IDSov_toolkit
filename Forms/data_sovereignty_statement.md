@@ -25,17 +25,16 @@ Toolkit provenance uses a custom schema; IEEE conformance is not established.
 |---|---|---|---|---|
 | [Dataset] | [Nation tier] | [Location] | [Decision] | pending |
 
-**Designated steward / contact:** [Complete]
+**Designated steward/contact:** [Complete]
 
-**Research authorization:** pending; [evidence / reviewer / date]
+**Research authorization:** pending; [evidence /reviewer/date]
 
-**Sharing authorization:** pending; [evidence / reviewer / date]
+**Sharing authorization:** pending; [evidence /reviewer/date]
 
-**Return of findings:** planned; [recipient / due date / receipt evidence]
+**Return of findings:** planned; [recipient /due date/receipt evidence]
 
 **Retention and revocation:** [Complete]
 
 ## Attribution
 
-[Insert Nation-reviewed acknowledgment and citation. Do not assert a partnership,
-consent, or return of findings without evidence.]
+[Insert Nation-reviewed acknowledgment and citation.]

@@ -3,8 +3,7 @@
 M2 adds governed release requests, deterministic policy outcomes, scoped local
 authorities and recorded decision histories. M3 now adds [authorized packaging](authorized_export.md) using these checks. The built-in
 drought runner remains restricted to the known synthetic fixture and explicit
-simulation mode. Neither an audit score, PUBLIC classification nor an unrecorded
-JSON claim grants permission.
+simulation mode.                                                                                      
 
 ## Fictional walkthrough
 
@@ -38,10 +37,10 @@ python -m toolkit.cli record-decision @governance --run $runDir --request output
 python -m toolkit.cli check-decision @governance --run $runDir --request outputs/release_request.json --decision outputs/release_decision.json
 ```
 
-An allow result means the local checks passed **at that moment**, in this fictional
+An allow result means the local checks passed at that moment, in this fictional
 exercise. M3 adds the export command described in the packaging guide. Artifacts stay pending; review and
-approval are separate records. inspect-decision --id <authorization_id> shows a
-stored claim, explicitly without asserting it is currently effective.
+approval are separate. inspect-decision --id <authorization_id> shows a
+stored claim.
 
 To revoke, copy authorization_id from release_decision.json into the next command:
 
@@ -55,15 +54,14 @@ The original approval now fails with AUTHORIZATION_SUPERSEDED. The revocation
 itself evaluates to DECISION_REVOKED. Candidate decisions are immutable by ID and
 request/scope roots are unique. Explicit reauthorization must supersede the current
 record with fresh evidence; creating another root cannot bypass a revocation.
-Helpers produce fictional claims only and require --simulate. Real authority must
-never be inferred from them.
+Helpers produce fictional claims only and require --simulate.                                          
 
 ## Policy and authority checks
 
 Policy outcomes are allow, deny and requires_review, with stable reason codes.
 Allow from evaluate_policy only means the scope is permitted for an authorized
-decision; it does not substitute for a recorded decision. River requires explicit
-approval. Mountain additionally returns GOVERNANCE_UNRESOLVED and cannot receive an
+decision. River requires explicit approval. 
+Mountain additionally returns GOVERNANCE_UNRESOLVED and cannot receive an
 approved release until its policy is deliberately resolved through governance.
 Free-text request conditions return UNSUPPORTED_CONDITIONS; there is no automatic
 exception mechanism or expression execution. Missing purposes, recipients or
@@ -104,10 +102,10 @@ lineage references, classification and all artifact bytes. Paths must remain wit
 the run directory; symlinks are rejected. Failed/incomplete runs are ineligible.
 
 The output is a ReleaseReview envelope: the existing M0 ReleaseRequest plus the
-canonical complete Run digest. The authorization scope is the **envelope digest**,
+canonical complete Run digest. The authorization scope is the envelope digest,
 so changes to metadata, recipients, purpose, conditions, artifact selection, policy,
 run record or lineage require a new decision. Bare M0 release requests are not
-accepted by M2 intake. No automatic schema migration grants authorization.
+accepted by M2 intake.                                                     
 
 run_lineage in toolkit.provenance provides an additive local graph; legacy
 ProvenanceRecord and ProvenanceCatalog serialization and teaching safeguards are
@@ -146,9 +144,8 @@ privileged trusted principals. Unsupported access-control entry types and permis
 application does not silently repair permissions. Use a local protected filesystem;
 network shares and remote/multiuser identity services are not validated here.
 
-This is a local OS trust model, not digital signature authentication. Steward and
-privileged administrator access can change policy, registry or database files.
-The software cannot prove those people have a Nation's authority; governance and
+This is a local OS trust model. Steward and privileged administrator access can change policy, registry or database files.
+The software cannot show those people have a Nation's authority; governance and
 provisioning establish that fact. It cannot prevent arbitrary copying, undo past
 sharing, or make a policy decision atomic with an external action. M3 must hold the
 appropriate store boundary while rechecking and publishing exports.
